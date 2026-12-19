@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
+  <title>APRL Sub Brand Icons</title>
+  <!-- Cobalt Blue Plus -->
+  <g transform="translate(150,160) rotate(-10)">
+    <rect x="-26" y="-82" width="52" height="164" rx="26" fill="#1E7CF8" stroke="#141824" stroke-width="10"/>
+    <rect x="-82" y="-26" width="164" height="52" rx="26" fill="#1E7CF8" stroke="#141824" stroke-width="10"/>
+    <rect x="-18" y="-74" width="36" height="148" rx="18" fill="#1E7CF8"/>
+    <rect x="-74" y="-18" width="148" height="36" rx="18" fill="#1E7CF8"/>
+  </g>
+  <!-- Pop Pink O Ring -->
+  <g transform="translate(430,160)">
+    <circle cx="0" cy="0" r="68" fill="none" stroke="#141824" stroke-width="46"/>
+    <circle cx="0" cy="0" r="68" fill="none" stroke="#F44E77" stroke-width="28"/>
+  </g>
+  <!-- 4-Point Yellow Sparkle -->
+  <g transform="translate(690,145)">
+    <path d="M0,-76 Q6,-6 76,0 Q6,6 0,76 Q-6,6 -76,0 Q-6,-6 0,-76 Z" fill="#FFC93C" stroke="#141824" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+  <!-- Mini Blue Sparkle -->
+  <g transform="translate(805,215)">
+    <path d="M0,-42 Q4,-4 42,0 Q4,4 0,42 Q-4,4 -42,0 Q-4,-4 0,-42 Z" fill="#4DA3FF" stroke="#141824" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <!-- Small Dots -->
+  <circle cx="590" cy="235" r="14" fill="#FF7A1A" stroke="#141824" stroke-width="5"/>
+  <circle cx="575" cy="90" r="11" fill="#1E7CF8" stroke="#141824" stroke-width="4"/>
+  <circle cx="290" cy="255" r="11" fill="#F44E77" stroke="#141824" stroke-width="4"/>
+</svg>

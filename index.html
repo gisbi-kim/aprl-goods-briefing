@@ -730,6 +730,211 @@
       text-decoration: underline;
     }
 
+    .footer-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .dl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .dl-pill:hover {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .logo-dl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Download Center */
+    .bundle-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .bundle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bundle-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .bundle-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+    }
+
+    .b-blue::before { background: var(--blue); }
+    .b-orange::before { background: var(--orange); }
+    .b-pink::before { background: var(--pink); }
+    .b-navy::before { background: var(--navy); }
+
+    .bundle-size {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ink-subtle);
+      background: var(--surface-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .bundle-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .bundle-card p {
+      margin: 0 0 18px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      flex: 1;
+    }
+
+    .bundle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .bundle-btn:hover {
+      background: #273259;
+      transform: translateY(-1px);
+    }
+
+    .dl-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Pretendard Variable", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .dl-btn:hover {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .dl-btn-ai:hover {
+      background: #FF7A1A;
+      border-color: #FF7A1A;
+      color: #FFFFFF;
+    }
+
+    .emoji-dl-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .emoji-dl-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .emoji-dl-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .emoji-dl-item img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+    }
+
+    .emoji-dl-item span {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .lb-dl-row {
+      margin-top: 10px;
+      display: flex;
+    }
+
+    .lb-dl-row a {
+      width: 100%;
+      justify-content: center;
+    }
+
     /* Guide table */
     .table-wrap {
       background: var(--surface);
@@ -1079,6 +1284,14 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
+      .bundle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .emoji-dl-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
       .roadmap-grid {
         grid-template-columns: 1fr;
       }
@@ -1106,6 +1319,14 @@
 
       .system-grid {
         grid-template-columns: 1fr;
+      }
+
+      .bundle-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .emoji-dl-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       .kpi-row {
@@ -1171,6 +1392,7 @@
         <a href="#lineup">굿즈 라인업</a>
         <a href="#guide">제작 가이드</a>
         <a href="#roadmap">추진 로드맵</a>
+        <a href="#downloads">원본 다운로드</a>
       </nav>
       <button type="button" class="btn-primary" id="openPresentationBtn">
         <span>발표 모드</span>
@@ -1199,7 +1421,7 @@
           </p>
           <div class="hero-actions">
             <button type="button" class="btn-primary" id="heroSlideBtn">슬라이드로 브리핑 보기</button>
-            <a href="#lineup" class="btn-secondary">20대 라인업 살펴보기</a>
+            <a href="#downloads" class="btn-secondary">원본 .AI · 고화질 다운로드</a>
           </div>
           <div class="kpi-row">
             <div class="kpi-card">
@@ -1225,6 +1447,11 @@
             <span class="logo-preview-tag tag-blue">3D Glossy</span>
             <p class="logo-preview-title">입체 글로시 로고</p>
             <p class="logo-preview-desc">아크릴 · 세라믹 · 피규어 · 하드커버</p>
+            <div class="logo-dl-row">
+              <a class="dl-btn" href="./assets/logo_3d.jpg" download="APRL_logo_3d_original.jpg">원본 JPG</a>
+              <a class="dl-btn" href="./downloads/print_png/aprl_logo_3d_transparent_300dpi.png" download>투명 PNG</a>
+              <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_logo_3d_diecut.ai" download>칼선 .AI</a>
+            </div>
           </div>
           <div class="logo-preview">
             <div class="logo-preview-img">
@@ -1233,6 +1460,11 @@
             <span class="logo-preview-tag tag-orange">2D Illustration</span>
             <p class="logo-preview-title">플랫 스플래터 로고</p>
             <p class="logo-preview-desc">의류 · 에코백 · 텀블러 · 인쇄물</p>
+            <div class="logo-dl-row">
+              <a class="dl-btn" href="./downloads/print_png/aprl_logo_2d_transparent_300dpi.png" download>투명 PNG</a>
+              <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_logo_2d_vector.ai" download>벡터 .AI</a>
+              <a class="dl-btn" href="./downloads/vector/aprl_logo_2d_vector.svg" download>.SVG</a>
+            </div>
           </div>
         </div>
       </div>
@@ -1363,7 +1595,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>DTG/나염 · 자수 패치</strong></span>
-                <button type="button" class="link-btn" data-open-slide="0">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/01_hoodie_cap.jpg" download="01_hoodie_cap.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="0">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1389,7 +1621,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>비닐 칼선 · UV 아크릴</strong></span>
-                <button type="button" class="link-btn" data-open-slide="1">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/02_stickers_keyring_griptok.jpg" download="02_stickers_keyring_griptok.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="1">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1415,7 +1647,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>UV 인쇄 · 승화전사 · 직조 라벨</strong></span>
-                <button type="button" class="link-btn" data-open-slide="2">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/03_tumbler_mug_deskmat.jpg" download="03_tumbler_mug_deskmat.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="2">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1441,7 +1673,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>실크스크린 · PVC 봉제 · 날염</strong></span>
-                <button type="button" class="link-btn" data-open-slide="3">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/04_tote_stationery_lanyard.jpg" download="04_tote_stationery_lanyard.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="3">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1466,7 +1698,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>비닐/레진 성형 · 봉제 자수</strong></span>
-                <button type="button" class="link-btn" data-open-slide="4">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/05_figure_plush_keyring.jpg" download="05_figure_plush_keyring.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="4">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1491,7 +1723,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>단상자 지기구조 · 혼합 발주</strong></span>
-                <button type="button" class="link-btn" data-open-slide="5">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/06_welcome_kit_box.jpg" download="06_welcome_kit_box.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="5">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1517,7 +1749,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>소프트 PVC / 실리콘 금형</strong></span>
-                <button type="button" class="link-btn" data-open-slide="6">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/07_luggage_tag.jpg" download="07_luggage_tag.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="6">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1543,7 +1775,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>DTG / 실크스크린</strong></span>
-                <button type="button" class="link-btn" data-open-slide="7">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/08_tshirts.jpg" download="08_tshirts.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="7">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1569,7 +1801,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>소프트 PVC / 실리콘 금형</strong></span>
-                <button type="button" class="link-btn" data-open-slide="8">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/09_silicone_tech_set.jpg" download="09_silicone_tech_set.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="8">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1595,7 +1827,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>PVC 참 조립 · 옵셋/UV 인쇄</strong></span>
-                <button type="button" class="link-btn" data-open-slide="9">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/10_stationery_pen_set.jpg" download="10_stationery_pen_set.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="9">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1621,7 +1853,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>자수 패치 · 실크스크린 · 직조 자수</strong></span>
-                <button type="button" class="link-btn" data-open-slide="10">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/11_outerwear_daily_set.jpg" download="11_outerwear_daily_set.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="10">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1647,7 +1879,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>레진 아티산 성형 · 산업용 방수 비닐</strong></span>
-                <button type="button" class="link-btn" data-open-slide="11">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/12_robotics_lab_special.jpg" download="12_robotics_lab_special.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="11">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1673,7 +1905,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>실리콘 램프 금형 · 밍크 봉제</strong></span>
-                <button type="button" class="link-btn" data-open-slide="12">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/13_moodlamp_cushion.jpg" download="13_moodlamp_cushion.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="12">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1699,7 +1931,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>가죽 엠보 · UV/패드 인쇄</strong></span>
-                <button type="button" class="link-btn" data-open-slide="13">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/14_magsafe_travel_power.jpg" download="14_magsafe_travel_power.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="13">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1725,7 +1957,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>PLA 3D 프린팅 · 레진/마그넷</strong></span>
-                <button type="button" class="link-btn" data-open-slide="14">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/15_monitor_topper_3dorg.jpg" download="15_monitor_topper_3dorg.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="14">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1751,7 +1983,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>JLCPCB / SMT 자체 조립</strong></span>
-                <button type="button" class="link-btn" data-open-slide="15">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/16_pcb_led_badge.jpg" download="16_pcb_led_badge.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="15">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1777,7 +2009,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>체닐 부클 · 컴퓨터 자수</strong></span>
-                <button type="button" class="link-btn" data-open-slide="16">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/17_varsity_quarterzip.jpg" download="17_varsity_quarterzip.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="16">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1803,7 +2035,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>실사 대형 출력 · 고급지 명함</strong></span>
-                <button type="button" class="link-btn" data-open-slide="17">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/18_conference_booth_cards.jpg" download="18_conference_booth_cards.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="17">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1829,7 +2061,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>디지털 PNG 분리 · 다이컷 스티커 겸용</strong></span>
-                <button type="button" class="link-btn" data-open-slide="18">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/19_lab_meme_emojis.jpg" download="19_lab_meme_emojis.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="18">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1855,7 +2087,7 @@
               </p>
               <div class="goods-footer">
                 <span class="spec-label">제작 방식: <strong>4K / FHD 디지털 배포 에셋</strong></span>
-                <button type="button" class="link-btn" data-open-slide="19">브리핑 보기 →</button>
+                <div class="footer-actions"><a class="dl-pill" href="./assets/20_virtual_bg_wallpaper.jpg" download="20_virtual_bg_wallpaper.jpg">원본 ↓</a><button type="button" class="link-btn" data-open-slide="19">브리핑 보기 →</button></div>
               </div>
             </div>
           </article>
@@ -1987,6 +2219,196 @@
         </div>
       </div>
     </section>
+    <!-- Download Center -->
+    <section id="downloads">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">05 · Download Center</div>
+            <h2>목적별 원본 파일 다운로드 센터</h2>
+            <p class="section-desc">
+              발주·인쇄·자수·스티커·디지털 배포 등 각 용도에 맞게 바로 전달할 수 있는
+              순수 벡터(<code>.AI</code> / <code>.SVG</code> / <code>.PDF</code>), <code>300 DPI</code> 투명 PNG, 4K/FHD 디지털 파일과 전체 목업 ZIP 번들을 제공합니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="bundle-grid">
+          <article class="bundle-card b-orange">
+            <span class="bundle-size">ZIP · 10.6 MB</span>
+            <h3>벡터 원본 팩 (.AI · .SVG · .PDF)</h3>
+            <p>로봇 심볼, 단색 실루엣, 가로형 락업, 서브 아이콘, 2D 풀벡터, 3D/2D 칼선(<code>CutContour</code>) 및 제작 가이드</p>
+            <a class="bundle-btn" href="./downloads/bundles/APRL_01_Logo_Vector_AI_SVG.zip" download>벡터 팩 다운로드 ↓</a>
+          </article>
+
+          <article class="bundle-card b-blue">
+            <span class="bundle-size">ZIP · 9.3 MB</span>
+            <h3>인쇄용 300DPI 투명 PNG 팩</h3>
+            <p>배경이 깔끔하게 제거된 3000px 이상 고해상도 2D·3D 로고, 로봇 심볼, 라이트/다크 락업 RGBA PNG 5종</p>
+            <a class="bundle-btn" href="./downloads/bundles/APRL_02_Print_PNG_300DPI.zip" download>300DPI PNG 팩 다운로드 ↓</a>
+          </article>
+
+          <article class="bundle-card b-pink">
+            <span class="bundle-size">ZIP · 3.9 MB</span>
+            <h3>디지털 팩 (4K · Zoom · 이모티콘)</h3>
+            <p>4K 다크 네이비 월페이퍼, FHD Zoom/Meet 가상 배경, 투명 슬랙/카톡 이모티콘 9종 개별 PNG + 원본 시트</p>
+            <a class="bundle-btn" href="./downloads/bundles/APRL_03_Digital_Slack_Zoom_4K.zip" download>디지털 팩 다운로드 ↓</a>
+          </article>
+
+          <article class="bundle-card b-navy">
+            <span class="bundle-size">ZIP · 12.2 MB</span>
+            <h3>20대 굿즈 목업 고화질 전체 팩</h3>
+            <p>01~20번 모든 굿즈 시안 원본 고화질 JPG 20장 및 최초 업로드된 3D·2D 로고 원본 JPG 2장</p>
+            <a class="bundle-btn" href="./downloads/bundles/APRL_04_All_20_Mockups_HD.zip" download>목업 20종 ZIP 다운로드 ↓</a>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>사용 목적 / 제작 공정</th>
+                <th>파일 설명 (해상도 · 규격)</th>
+                <th>개별 다운로드</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>자수 · PVC 와펜 · 에나멜 핀 · 실리콘 금형 · PCB</td>
+                <td>로봇 헤드 순수 기하학 벡터 (왼쪽 단일 파란 귀 표준) · 100×100mm / 3000px 300DPI</td>
+                <td>
+                  <div class="dl-links">
+                    <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_robot_head_symbol.ai" download>.AI</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_robot_head_symbol.svg" download>.SVG</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_robot_head_symbol.pdf" download>.PDF</a>
+                    <a class="dl-btn" href="./downloads/print_png/aprl_robot_head_symbol_300dpi.png" download>300DPI PNG</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>레이저 각인 · 가죽 불박 · 단색 실크스크린</td>
+                <td>1도 단색 실루엣 벡터 (블랙 / 화이트 · 투명 바이저 컷아웃)</td>
+                <td>
+                  <div class="dl-links">
+                    <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_robot_head_mono_black.ai" download>Black .AI</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_robot_head_mono_black.svg" download>Black .SVG</a>
+                    <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_robot_head_mono_white.ai" download>White .AI</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_robot_head_mono_white.svg" download>White .SVG</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>의류 DTG/나염 · 에코백 · 텀블러 · 대형 배너</td>
+                <td>2D 스플래터 로고 컬러 벡터 (<code>vtracer</code>) · 3000px 300DPI 투명 PNG · 칼선 포함</td>
+                <td>
+                  <div class="dl-links">
+                    <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_logo_2d_vector.ai" download>벡터 .AI</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_logo_2d_vector.svg" download>.SVG</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_logo_2d_vector.pdf" download>.PDF</a>
+                    <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_logo_2d_diecut.ai" download>칼선 .AI</a>
+                    <a class="dl-btn" href="./downloads/print_png/aprl_logo_2d_transparent_300dpi.png" download>300DPI PNG</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>UV 아크릴 키링 · 세라믹 머그 · 칼선 스티커</td>
+                <td>3D 글로시 로고 배경 완벽 제거 (헤일로 프리) · 100×100mm 마젠타 칼선(<code>CutContour</code>)</td>
+                <td>
+                  <div class="dl-links">
+                    <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_logo_3d_diecut.ai" download>칼선 .AI</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_logo_3d_diecut.pdf" download>칼선 .PDF</a>
+                    <a class="dl-btn" href="./downloads/print_png/aprl_logo_3d_transparent_300dpi.png" download>300DPI PNG</a>
+                    <a class="dl-btn" href="./assets/logo_3d.jpg" download="APRL_logo_3d_original.jpg">원본 JPG</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>랜야드 · 직조 라벨 · 명함 · 우산 커버 · 베이스</td>
+                <td>가로형 조합 락업 <code>APRL LAB</code> (밝은 배경용 / 다크 네이비 배경용 2아트보드)</td>
+                <td>
+                  <div class="dl-links">
+                    <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_wordmark_lockup.ai" download>.AI</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_wordmark_lockup.svg" download>.SVG</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_wordmark_lockup.pdf" download>.PDF</a>
+                    <a class="dl-btn" href="./downloads/print_png/aprl_lockup_light_300dpi.png" download>Light PNG</a>
+                    <a class="dl-btn" href="./downloads/print_png/aprl_lockup_dark_300dpi.png" download>Dark PNG</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>보조 스티커 · 슬라이드/포스터 꾸미기</td>
+                <td>브랜드 서브 아이콘 (코발트 블루 <code>+</code>, 팝 핑크 <code>O</code> 링, 별 반짝임)</td>
+                <td>
+                  <div class="dl-links">
+                    <a class="dl-btn dl-btn-ai" href="./downloads/vector/aprl_sub_icons.ai" download>.AI</a>
+                    <a class="dl-btn" href="./downloads/vector/aprl_sub_icons.svg" download>.SVG</a>
+                    <a class="dl-btn" href="./downloads/vector/README_PRINT_GUIDE.txt" download>제작 가이드 TXT</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>모니터 배경 · 화상회의(Zoom/Meet)</td>
+                <td>4K(<code>3840×2160</code>) 다크 네이비 월페이퍼 · FHD(<code>1920×1080</code>) 미니멀 가상 회의 배경</td>
+                <td>
+                  <div class="dl-links">
+                    <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_4K_3840x2160.png" download>4K 월페이퍼 PNG</a>
+                    <a class="dl-btn" href="./downloads/digital/APRL_zoom_bg_FHD_1920x1080.png" download>Zoom 배경 FHD PNG</a>
+                    <a class="dl-btn" href="./assets/19_lab_meme_emojis.jpg" download="APRL_emoji_sheet_original.jpg">이모티콘 시트 원본</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="emoji-dl-grid" aria-label="슬랙 및 카카오톡 이모티콘 9종 개별 다운로드">
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_01_accept.png" download title="ACCEPT! 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_01_accept.png" alt="ACCEPT 이모티콘" loading="lazy" />
+            <span>ACCEPT!</span>
+          </a>
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_02_gpu_100.png" download title="GPU 100% 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_02_gpu_100.png" alt="GPU 100% 이모티콘" loading="lazy" />
+            <span>GPU 100%</span>
+          </a>
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_03_debug.png" download title="DEBUG 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_03_debug.png" alt="DEBUG 이모티콘" loading="lazy" />
+            <span>DEBUG</span>
+          </a>
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_04_coffee.png" download title="COFFEE 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_04_coffee.png" alt="COFFEE 이모티콘" loading="lazy" />
+            <span>COFFEE</span>
+          </a>
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_05_deadline.png" download title="DEADLINE 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_05_deadline.png" alt="DEADLINE 이모티콘" loading="lazy" />
+            <span>DEADLINE</span>
+          </a>
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_06_lgtm.png" download title="LGTM 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_06_lgtm.png" alt="LGTM 이모티콘" loading="lazy" />
+            <span>LGTM</span>
+          </a>
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_07_reviewer2.png" download title="REVIEWER 2 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_07_reviewer2.png" alt="REVIEWER 2 이모티콘" loading="lazy" />
+            <span>REVIEWER 2</span>
+          </a>
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_08_running.png" download title="RUNNING 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_08_running.png" alt="RUNNING 이모티콘" loading="lazy" />
+            <span>RUNNING</span>
+          </a>
+          <a class="emoji-dl-item" href="./downloads/digital/emojis/emoji_09_go_home.png" download title="GO HOME 투명 PNG 다운로드">
+            <img src="./downloads/digital/emojis/emoji_09_go_home.png" alt="GO HOME 이모티콘" loading="lazy" />
+            <span>GO HOME</span>
+          </a>
+        </div>
+
+        <div class="callout">
+          <span class="callout-badge">파일 안내</span>
+          <div>
+            제공되는 <code>.ai</code> 파일은 <strong>Adobe Illustrator 호환 순수 벡터 PDF 포맷</strong>으로 저장되어 일러스트레이터에서 바로 패스·색상 편집이 가능합니다.
+            스티커·아크릴 칼선 파일(<code>*_diecut.ai</code>)의 마젠타(<code>#EC008C</code>) 선은 업체 전달 시 <code>CutContour</code> 별색 레이어로 지정해 사용하세요.
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -2020,6 +2442,9 @@
         <div class="lightbox-nav">
           <button type="button" class="btn-secondary" id="lbPrev">← 이전</button>
           <button type="button" class="btn-primary" id="lbNext">다음 →</button>
+        </div>
+        <div class="lb-dl-row">
+          <a class="btn-secondary" id="lbDownload" href="" download>현재 이미지 원본 저장 ↓</a>
         </div>
         <div class="lightbox-hint">키보드 ← / → 이동 · ESC 닫기</div>
       </div>
@@ -2379,6 +2804,7 @@
     const lbLogo = document.getElementById("lbLogo");
     const lbMethod = document.getElementById("lbMethod");
     const lbPhase = document.getElementById("lbPhase");
+    const lbDownload = document.getElementById("lbDownload");
 
     let currentSlide = 0;
 
@@ -2387,6 +2813,8 @@
       const s = slides[currentSlide];
       lbImage.src = s.image;
       lbImage.alt = `${s.title} 목업 이미지`;
+      lbDownload.href = s.image;
+      lbDownload.download = s.image.split("/").pop();
       lbCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
       lbTags.innerHTML = s.tags
         .map((t) => `<span class="chip ${t.cls}">${t.label}</span>`)
