@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -19,6 +20,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas as rl_canvas
+from scipy.ndimage import distance_transform_edt
 import vtracer
 
 ROOT = Path(r"C:\Users\gsk\.gemini\antigravity\scratch\aprl-goods-briefing")
@@ -29,7 +31,7 @@ PNG_DIR = DL / "print_png"
 DIG_DIR = DL / "digital"
 EMOJI_DIR = DIG_DIR / "emojis"
 BUNDLE_DIR = DL / "bundles"
-QA_DIR = Path(r"C:\Users\gsk\.gemini\antigravity\brain\93612fdc-0b3c-49af-9835-07af762f6388\scratch")
+QA_DIR = Path(tempfile.gettempdir()) / "aprl_goods_briefing_qa"
 
 for d in (VEC_DIR, PNG_DIR, DIG_DIR, EMOJI_DIR, BUNDLE_DIR, QA_DIR):
     d.mkdir(parents=True, exist_ok=True)
@@ -167,68 +169,288 @@ def trim_and_pad_square(rgba: np.ndarray, out_size: int = 3000, pad_ratio: float
     return canvas
 
 
+def _fit_4point_star_alpha(patch_rgb: np.ndarray, scale_factor: int) -> tuple[np.ndarray, np.ndarray]:
+    """Fit a crisp symmetrical 4-point superellipse sparkle to a pastel star patch."""
+    ph, pw = patch_rgb.shape[:2]
+    patch = patch_rgb.astype(np.float32)
+
+    border = np.zeros((ph, pw), bool)
+    bw = max(4, 3 * scale_factor)
+    border[:bw, :] = True
+    border[-bw:, :] = True
+    border[:, :bw] = True
+    border[:, -bw:] = True
+    yy, xx = np.mgrid[0:ph, 0:pw].astype(np.float32)
+    A_mat = np.column_stack([np.ones(border.sum()), xx[border], yy[border]])
+    bg_plane = np.zeros_like(patch)
+    for ch in range(3):
+        coef, _, _, _ = np.linalg.lstsq(A_mat, patch[border, ch], rcond=None)
+        bg_plane[:, :, ch] = coef[0] + coef[1] * xx + coef[2] * yy
+
+    diff = np.linalg.norm(patch - bg_plane, axis=2)
+    mask = (diff > 10.5).astype(np.uint8)
+    _, lbl, _, _ = cv2.connectedComponentsWithStats(mask)
+    cl = lbl[ph // 2, pw // 2]
+    if cl == 0:
+        return np.zeros((ph, pw), np.float32), patch_rgb
+
+    sm = lbl == cl
+    ys, xs = np.where(sm)
+    core = sm & (diff > np.percentile(diff[sm], 50))
+    w_core = diff[core]
+    yy_c, xx_c = np.where(core)
+    cx = float(np.sum(xx_c * w_core) / np.sum(w_core))
+    cy = float(np.sum(yy_c * w_core) / np.sum(w_core))
+
+    rx = max(cx - xs.min(), xs.max() - cx) * 0.96
+    ry = max(cy - ys.min(), ys.max() - cy) * 0.96
+
+    nx = np.abs((xx - cx) / max(rx, 1.0))
+    ny = np.abs((yy - cy) / max(ry, 1.0))
+    best_p, best_iou = 0.48, -1.0
+    for p in np.linspace(0.38, 0.58, 41):
+        cand = (np.power(nx + 1e-6, p) + np.power(ny + 1e-6, p)) <= 1.0
+        inter = np.logical_and(cand, sm).sum()
+        union = np.logical_or(cand, sm).sum()
+        iou = inter / max(union, 1)
+        if iou > best_iou:
+            best_iou, best_p = iou, p
+
+    f_val = np.power(nx + 1e-6, best_p) + np.power(ny + 1e-6, best_p)
+    gx = best_p * np.power(nx + 1e-4, best_p - 1.0) / max(rx, 1.0)
+    gy = best_p * np.power(ny + 1e-4, best_p - 1.0) / max(ry, 1.0)
+    gmag = np.sqrt(gx * gx + gy * gy) + 1e-4
+    sdf = (1.0 - f_val) / gmag
+    alpha = np.clip((sdf + 0.9) / 1.8, 0.0, 1.0)
+    alpha = alpha * alpha * (3.0 - 2.0 * alpha)
+
+    if (f_val < 0.72).sum() > 20:
+        solid = f_val < 0.78
+        _, idx = distance_transform_edt(~solid, return_indices=True)
+        ext_rgb = patch[idx[0], idx[1]]
+        blend = np.clip((f_val - 0.68) / 0.28, 0.0, 1.0)[..., None]
+        star_rgb = patch * (1.0 - blend) + ext_rgb * blend
+    else:
+        star_rgb = patch
+    return alpha.astype(np.float32), np.clip(star_rgb, 0, 255).astype(np.uint8)
+
+
+def extract_logo_2d_studio(im_rgb: np.ndarray) -> np.ndarray:
+    """Remove textured off-white paper background INCLUDING enclosed holes (e.g. pink O ring)."""
+    fimg = im_rgb.astype(np.float32)
+    corners = np.concatenate(
+        [
+            fimg[:16, :16].reshape(-1, 3),
+            fimg[:16, -16:].reshape(-1, 3),
+            fimg[-16:, :16].reshape(-1, 3),
+            fimg[-16:, -16:].reshape(-1, 3),
+        ],
+        axis=0,
+    )
+    ref = np.median(corners, axis=0)
+    dist = np.linalg.norm(fimg - ref, axis=2)
+    maxc = fimg.max(axis=2)
+    minc = fimg.min(axis=2)
+    sat = maxc - minc
+
+    bg_cand = ((dist < 44.0) | ((maxc > 232) & (sat < 18))).astype(np.uint8)
+    num_b, lbl_b, st_b, _ = cv2.connectedComponentsWithStats(bg_cand)
+    bg_mask = np.zeros_like(bg_cand)
+    for i in range(1, num_b):
+        if st_b[i, cv2.CC_STAT_AREA] >= 25:
+            bg_mask[lbl_b == i] = 1
+
+    fg_mask = (1 - bg_mask).astype(np.uint8)
+    num_f, lbl_f, st_f, _ = cv2.connectedComponentsWithStats(fg_mask)
+    clean_fg = np.zeros_like(fg_mask)
+    for i in range(1, num_f):
+        if st_f[i, cv2.CC_STAT_AREA] >= 90:
+            clean_fg[lbl_f == i] = 1
+
+    dist_in = distance_transform_edt(clean_fg > 0).astype(np.float32)
+    dist_out = distance_transform_edt(clean_fg == 0).astype(np.float32)
+    sdf = dist_in - dist_out
+    sdf_smooth = cv2.GaussianBlur(sdf, (0, 0), 0.7)
+    alpha = np.clip((sdf_smooth - 0.35 + 0.75) / 1.5, 0.0, 1.0)
+    alpha = alpha * alpha * (3.0 - 2.0 * alpha)
+
+    solid_fg = (dist_in >= 2.0) & (alpha > 0.99)
+    _, nearest_idx = distance_transform_edt(~solid_fg, return_indices=True)
+    ext_rgb = im_rgb[nearest_idx[0], nearest_idx[1]].astype(np.float32)
+    edge_blend = np.clip((1.8 - dist_in) / 1.4, 0.0, 1.0)[..., None]
+    out_rgb = fimg * (1.0 - edge_blend) + ext_rgb * edge_blend
+    out_rgb = np.where((alpha > 0.002)[..., None], out_rgb, 0.0)
+
+    return np.dstack([np.clip(out_rgb, 0, 255).astype(np.uint8), np.clip(alpha * 255.0 + 0.5, 0, 255).astype(np.uint8)])
+
+
+def extract_logo_3d_studio(im_rgb: np.ndarray) -> np.ndarray:
+    """Studio-grade CIE-Lab gradient watershed + SDF anti-aliasing + edge color extension.
+
+    Cleanly removes all exterior glows AND all enclosed interior background pockets
+    (A/P/R counters, R-L gap, R legs V-gap, robot chin gap, A-P sliver, pink O ring center)
+    without chewing specular highlights or losing the two 4-point pastel sparkles.
+    """
+    S = 2
+    h0, w0 = im_rgb.shape[:2]
+    H, W = h0 * S, w0 * S
+    im_up = np.array(Image.fromarray(im_rgb).resize((W, H), Image.Resampling.LANCZOS))
+
+    im_dn = cv2.bilateralFilter(im_up, d=5, sigmaColor=14, sigmaSpace=2.5)
+    lab_u8 = cv2.cvtColor(im_dn, cv2.COLOR_RGB2LAB)
+    lab = lab_u8.astype(np.float32)
+    L = lab[:, :, 0] * (100.0 / 255.0)
+    a = lab[:, :, 1] - 128.0
+    b = lab[:, :, 2] - 128.0
+    C = np.sqrt(a * a + b * b)
+
+    gx = cv2.Scharr(lab, cv2.CV_32F, 1, 0) / 32.0
+    gy = cv2.Scharr(lab, cv2.CV_32F, 0, 1) / 32.0
+    grad = np.sqrt(np.sum(gx * gx + gy * gy, axis=2))
+
+    # 1. Definite exterior background markers (smooth bright low-chroma pixels from borders)
+    bg_soft = (((L > 91.5) & (C < 26.0)) | ((L > 94.5) & (C < 34.0))) & (grad < 7.5)
+    bg_u8 = bg_soft.astype(np.uint8)
+    ff = np.zeros((H + 2, W + 2), np.uint8)
+    for x in range(0, W, 4):
+        if bg_u8[0, x] and ff[1, x + 1] == 0:
+            cv2.floodFill(bg_u8.copy(), ff, (x, 0), 2)
+        if bg_u8[H - 1, x] and ff[H, x + 1] == 0:
+            cv2.floodFill(bg_u8.copy(), ff, (x, H - 1), 2)
+    for y in range(0, H, 4):
+        if bg_u8[y, 0] and ff[y + 1, 1] == 0:
+            cv2.floodFill(bg_u8.copy(), ff, (0, y), 2)
+        if bg_u8[y, W - 1] and ff[y + 1, W] == 0:
+            cv2.floodFill(bg_u8.copy(), ff, (W - 1, y), 2)
+    ext_bg = (ff[1:-1, 1:-1] > 0).astype(np.uint8)
+    def_bg = cv2.erode(ext_bg, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+
+    # Seed every enclosed/narrow background pocket (coordinates relative to 1024x1024 source)
+    sx_scale = W / 1024.0
+    sy_scale = H / 1024.0
+    smooth_bg_region = ((L > 86.0) & (C < 28.0) & (grad < 7.5)).astype(np.uint8)
+    hole_seeds_1024 = [
+        (164, 281),  # Pink O ring inner hole
+        (230, 634),  # A inner triangle
+        (468, 578),  # P inner D-hole
+        (665, 583),  # R inner D-hole
+        (745, 668),  # R-L trapped pocket
+        (648, 750),  # R legs bottom V-gap
+        (643, 720),  # R legs upper V-tip
+        (615, 463),  # Robot chin - R top gap
+        (337, 592),  # A-P narrow V-sliver upper
+        (340, 606),  # A-P narrow V-sliver needle tip
+        (759, 488),  # R-L top V-sliver
+    ]
+    for sx1, sy1 in hole_seeds_1024:
+        sx, sy = int(round(sx1 * sx_scale)), int(round(sy1 * sy_scale))
+        if smooth_bg_region[sy, sx]:
+            hff = np.zeros((H + 2, W + 2), np.uint8)
+            cv2.floodFill(smooth_bg_region.copy(), hff, (sx, sy), 2)
+            hmask = (hff[1:-1, 1:-1] > 0).astype(np.uint8)
+            if 10 <= hmask.sum() <= 60000 * S * S:
+                if hmask.sum() > 200 * S * S:
+                    hmask = cv2.erode(hmask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+                elif hmask.sum() > 40 * S * S:
+                    hmask = cv2.erode(hmask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+                def_bg = np.maximum(def_bg, hmask)
+        cv2.circle(def_bg, (sx, sy), 1, 1, -1)
+
+    # 2. Definite foreground markers
+    fg_raw = ((L < 86.0) | (C > 30.0)) & (ext_bg == 0)
+    fg_u8 = fg_raw.astype(np.uint8)
+    fg_u8[def_bg > 0] = 0
+    def_fg = cv2.erode(fg_u8, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+
+    # Protect the 8 floating glossy spheres
+    small_fg_centers_1024 = [
+        (298, 118, 12),
+        (313, 217, 9),
+        (129, 389, 7),
+        (95, 502, 7),
+        (310, 928, 12),
+        (669, 916, 10),
+        (772, 304, 9),
+        (935, 371, 8),
+    ]
+    for cx1, cy1, r1 in small_fg_centers_1024:
+        cx, cy = int(round(cx1 * sx_scale)), int(round(cy1 * sy_scale))
+        r_core = max(2, int(round(r1 * 0.45 * S)))
+        cv2.circle(def_fg, (cx, cy), r_core, 1, -1)
+        def_bg[max(0, cy - r_core - 2) : min(H, cy + r_core + 3), max(0, cx - r_core - 2) : min(W, cx + r_core + 3)] = 0
+
+    # Extract the 2 pastel 4-point sparkles analytically so tips are razor-sharp
+    star_specs = [
+        (228, 880, 42),  # bottom-left light-blue star
+        (841, 364, 48),  # right yellow star
+    ]
+    star_alpha_full = np.zeros((H, W), np.float32)
+    star_rgb_full = im_up.copy()
+    for cx1, cy1, half1 in star_specs:
+        cx, cy = int(round(cx1 * sx_scale)), int(round(cy1 * sy_scale))
+        hf = int(round(half1 * S))
+        x0, y0, x1, y1 = cx - hf, cy - hf, cx + hf, cy + hf
+        sa, srgb = _fit_4point_star_alpha(im_up[y0:y1, x0:x1], S)
+        star_alpha_full[y0:y1, x0:x1] = np.maximum(star_alpha_full[y0:y1, x0:x1], sa)
+        mask_s = sa > 0.01
+        star_rgb_full[y0:y1, x0:x1][mask_s] = srgb[mask_s]
+        def_fg[y0:y1, x0:x1] = 0
+        def_bg[y0:y1, x0:x1] = 1
+
+    def_bg[def_fg > 0] = 0
+
+    # 3. Marker-controlled watershed on CIE-Lab
+    markers = np.zeros((H, W), dtype=np.int32)
+    markers[def_bg > 0] = 1
+    markers[def_fg > 0] = 2
+    cv2.watershed(lab_u8, markers)
+
+    fg_mask = (markers == 2).astype(np.uint8)
+    num_c, lbl_c, st_c, _ = cv2.connectedComponentsWithStats(fg_mask)
+    clean_fg = np.zeros_like(fg_mask)
+    for i in range(1, num_c):
+        if st_c[i, cv2.CC_STAT_AREA] >= 35 * S * S:
+            clean_fg[lbl_c == i] = 1
+
+    # 4. Signed Distance Field subpixel smoothing + crisp smoothstep AA
+    dist_in = distance_transform_edt(clean_fg > 0).astype(np.float32)
+    dist_out = distance_transform_edt(clean_fg == 0).astype(np.float32)
+    sdf = dist_in - dist_out
+    sdf_smooth = cv2.GaussianBlur(sdf, (0, 0), 1.3)
+
+    inset = 0.72
+    half_w = 1.05
+    alpha = np.clip((sdf_smooth - inset + half_w) / (2.0 * half_w), 0.0, 1.0)
+    alpha = alpha * alpha * (3.0 - 2.0 * alpha)
+
+    # 5. Foreground edge color extension (zero-halo defringing against dark backgrounds)
+    solid_fg = (dist_in >= 2.8) & (alpha > 0.99)
+    _, nearest_idx = distance_transform_edt(~solid_fg, return_indices=True)
+    ext_rgb = im_up[nearest_idx[0], nearest_idx[1]].astype(np.float32)
+    orig_rgb = im_up.astype(np.float32)
+
+    edge_blend = np.clip((2.5 - dist_in) / 1.9, 0.0, 1.0)[..., None]
+    out_rgb = orig_rgb * (1.0 - edge_blend) + ext_rgb * edge_blend
+
+    star_region = star_alpha_full > 0.002
+    alpha = np.maximum(alpha, star_alpha_full)
+    out_rgb = np.where(star_region[..., None], star_rgb_full.astype(np.float32), out_rgb)
+    out_rgb = np.where((alpha > 0.002)[..., None], out_rgb, 0.0)
+
+    return np.dstack([np.clip(out_rgb, 0, 255).astype(np.uint8), np.clip(alpha * 255.0 + 0.5, 0, 255).astype(np.uint8)])
+
+
 def build_logo_300dpi_pngs() -> tuple[np.ndarray, np.ndarray]:
-    print("[1/6] Building 300 DPI transparent logo PNGs...")
-    # 2D Logo (textured off-white paper bg -> slightly generous tolerance)
+    print("[1/6] Building 300 DPI transparent logo PNGs (studio Lab-watershed cutout)...")
+    # 2D Logo (textured off-white paper bg + enclosed holes like pink O ring)
     im2 = np.array(Image.open(ASSETS / "logo_2d.jpg").convert("RGB"))
-    # Clean gray-paper background around 2D logo
-    rgba2 = remove_white_bg_flood(im2, dist_thresh=42.0, soft_band=20.0)
-    # Drop any tiny isolated paper speckles (< 80 px)
-    num, labels, stats, _ = cv2.connectedComponentsWithStats((rgba2[:, :, 3] > 20).astype(np.uint8))
-    clean = np.zeros_like(rgba2[:, :, 3])
-    for i in range(1, num):
-        if stats[i, cv2.CC_STAT_AREA] >= 120:
-            clean[labels == i] = rgba2[:, :, 3][labels == i]
-    rgba2[:, :, 3] = clean
+    rgba2 = extract_logo_2d_studio(im2)
     out2 = trim_and_pad_square(rgba2, out_size=3000, pad_ratio=0.05)
     out2.save(PNG_DIR / "aprl_logo_2d_transparent_300dpi.png", dpi=(300, 300), optimize=True)
 
-    # 3D Logo (pure white backdrop with soft pastel blue/peach outer glows -> clean aggressively from border only)
+    # 3D Logo (studio Lab-watershed cutout with zero trapped cream/white holes & zero halo)
     im3 = np.array(Image.open(ASSETS / "logo_3d.jpg").convert("RGB"))
-    h3, w3, _ = im3.shape
-    f3 = im3.astype(np.float32)
-    maxc3 = f3.max(axis=2)
-    minc3 = f3.min(axis=2)
-    sat3 = maxc3 - minc3
-    # Exterior pastel cloud / shadow around 3D logo is very bright (maxc > 215) & low-to-mid saturation (sat < 48)
-    cand3 = (((maxc3 > 216) & (sat3 < 52)) | ((maxc3 > 235) & (sat3 < 65))).astype(np.uint8)
-    ff3 = np.zeros((h3 + 2, w3 + 2), np.uint8)
-    for x in range(w3):
-        if cand3[0, x] and ff3[1, x + 1] == 0:
-            cv2.floodFill(cand3.copy(), ff3, (x, 0), 2)
-        if cand3[h3 - 1, x] and ff3[h3, x + 1] == 0:
-            cv2.floodFill(cand3.copy(), ff3, (x, h3 - 1), 2)
-    for y in range(h3):
-        if cand3[y, 0] and ff3[y + 1, 1] == 0:
-            cv2.floodFill(cand3.copy(), ff3, (0, y), 2)
-        if cand3[y, w3 - 1] and ff3[y + 1, w3] == 0:
-            cv2.floodFill(cand3.copy(), ff3, (w3 - 1, y), 2)
-    ext3 = (ff3[1:-1, 1:-1] > 0).astype(np.uint8)
-    # Also remove pale background inside the pink O ring & A counter-hole if pure white
-    hole_cand3 = ((maxc3 > 232) & (sat3 < 30)).astype(np.uint8)
-    # Protect robot glowing eyes (warm yellow high saturation already excluded by sat < 30)
-    num_h, lbl_h, st_h, _ = cv2.connectedComponentsWithStats(hole_cand3)
-    for hi in range(1, num_h):
-        # Remove only sizeable enclosed background holes (ring center / A triangle / sparkles gap)
-        if st_h[hi, cv2.CC_STAT_AREA] >= 350:
-            ext3[lbl_h == hi] = 1
-    # Clean crisp anti-aliased edge
-    a3 = (1 - ext3).astype(np.float32)
-    # Slightly erode 1px to kill remaining pale pastel rim halo on dark backgrounds
-    a3_u8 = cv2.erode((a3 * 255).astype(np.uint8), np.ones((3, 3), np.uint8))
-    a3_f = cv2.GaussianBlur(a3_u8.astype(np.float32) / 255.0, (3, 3), 0.7)
-    # Drop tiny isolated dust specks
-    num3, labels3, stats3, _ = cv2.connectedComponentsWithStats((a3_f > 0.15).astype(np.uint8))
-    clean3 = np.zeros_like(a3_f)
-    for i in range(1, num3):
-        if stats3[i, cv2.CC_STAT_AREA] >= 80:
-            clean3[labels3 == i] = a3_f[labels3 == i]
-    # Decontaminate white fringe on semi-transparent boundary pixels
-    ref3 = np.array([255.0, 255.0, 255.0], dtype=np.float32)
-    semi3 = (clean3 > 0.04) & (clean3 < 0.96)
-    a3_safe = np.maximum(clean3, 0.30)[..., None]
-    out3_rgb = np.where(semi3[..., None], np.clip((f3 - (1.0 - clean3[..., None]) * ref3) / a3_safe, 0, 255), f3)
-    rgba3 = np.dstack([out3_rgb.astype(np.uint8), np.clip(clean3 * 255, 0, 255).astype(np.uint8)])
+    rgba3 = extract_logo_3d_studio(im3)
     out3 = trim_and_pad_square(rgba3, out_size=3000, pad_ratio=0.05)
     out3.save(PNG_DIR / "aprl_logo_3d_transparent_300dpi.png", dpi=(300, 300), optimize=True)
 
@@ -808,60 +1030,101 @@ def build_digital_assets():
     logo3d = Image.open(PNG_DIR / "aprl_logo_3d_transparent_300dpi.png").convert("RGBA")
     lockup_light = Image.open(PNG_DIR / "aprl_lockup_light_300dpi.png").convert("RGBA")
 
-    # 4K Desktop Wallpaper (3840x2160)
+    # 4K Desktop Wallpaper (3840x2160) — ultra-clean anti-aliased dark navy flagship composition
     W, H = 3840, 2160
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    # Deep navy gradient base
-    base = np.zeros((H, W, 3), dtype=np.float32)
-    t = np.clip((yy / H) * 0.75 + (xx / W) * 0.25, 0, 1)
-    c_top = np.array([15, 22, 46], dtype=np.float32)
-    c_bot = np.array([25, 36, 70], dtype=np.float32)
-    base = c_top * (1 - t[..., None]) + c_bot * t[..., None]
+    # Deep navy gradient base with subtle vignette
+    t = np.clip((yy / H) * 0.72 + (xx / W) * 0.28, 0, 1)
+    c_top = np.array([13, 20, 44], dtype=np.float32)
+    c_bot = np.array([24, 35, 68], dtype=np.float32)
+    base = c_top * (1.0 - t[..., None]) + c_bot * t[..., None]
 
-    # Ambient radial glows (blue left, orange right)
-    d_blue = np.sqrt(((xx - W * 0.28) / (W * 0.34)) ** 2 + ((yy - H * 0.48) / (H * 0.50)) ** 2)
-    d_orange = np.sqrt(((xx - W * 0.72) / (W * 0.30)) ** 2 + ((yy - H * 0.52) / (H * 0.46)) ** 2)
-    glow_b = np.exp(-(d_blue ** 2) * 1.8)[..., None] * np.array([30, 124, 248], dtype=np.float32) * 0.28
-    glow_o = np.exp(-(d_orange ** 2) * 1.9)[..., None] * np.array([255, 122, 26], dtype=np.float32) * 0.22
-    base = np.clip(base + glow_b + glow_o, 0, 255).astype(np.uint8)
+    # Ambient radial glows (cobalt blue left/center-left, warm orange center-right)
+    d_blue = np.sqrt(((xx - W * 0.30) / (W * 0.36)) ** 2 + ((yy - H * 0.48) / (H * 0.52)) ** 2)
+    d_orange = np.sqrt(((xx - W * 0.70) / (W * 0.32)) ** 2 + ((yy - H * 0.48) / (H * 0.48)) ** 2)
+    glow_b = np.exp(-(d_blue ** 2) * 1.85)[..., None] * np.array([30, 124, 248], dtype=np.float32) * 0.30
+    glow_o = np.exp(-(d_orange ** 2) * 1.95)[..., None] * np.array([255, 122, 26], dtype=np.float32) * 0.22
+    base = base + glow_b + glow_o
 
-    wp = Image.fromarray(base, mode="RGB").convert("RGBA")
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    # Subtle tech grid
-    step = 160
-    for gx in range(0, W, step):
-        od.line([(gx, 0), (gx, H)], fill=(255, 255, 255, 12), width=2)
-    for gy in range(0, H, step):
-        od.line([(0, gy), (W, gy)], fill=(255, 255, 255, 12), width=2)
-    # Subtle diagonal accent streaks
-    od.line([(0, H * 0.86), (W * 0.44, H * 0.14)], fill=(255, 122, 26, 55), width=4)
-    od.line([(W * 0.56, H * 0.96), (W, H * 0.22)], fill=(30, 124, 248, 60), width=4)
-    wp = Image.alpha_composite(wp, overlay)
+    # Analytical anti-aliased tech grid (softly faded near edges)
+    step = 160.0
+    gx_dist = np.minimum(xx % step, step - (xx % step))
+    gy_dist = np.minimum(yy % step, step - (yy % step))
+    grid_line = np.maximum(np.clip(1.0 - gx_dist / 1.35, 0.0, 1.0), np.clip(1.0 - gy_dist / 1.35, 0.0, 1.0))
+    # Fade grid subtly toward center behind logo and softly near corners
+    rad_c = np.sqrt(((xx - W * 0.5) / (W * 0.52)) ** 2 + ((yy - H * 0.48) / (H * 0.54)) ** 2)
+    grid_fade = np.clip(1.0 - 0.45 * np.maximum(0.0, rad_c - 0.55), 0.25, 1.0)
+    base = base + (grid_line * grid_fade * 11.0)[..., None]
 
-    # Center 3D APRL logo with soft shadow glow
-    lsize = 1320
+    # Analytical silky anti-aliased diagonal accent light beams (zero stair-stepping!)
+    def add_aa_beam(
+        buf: np.ndarray,
+        p0: tuple[float, float],
+        p1: tuple[float, float],
+        rgb: tuple[float, float, float],
+        core_w: float = 2.0,
+        glow_w: float = 26.0,
+        intensity: float = 0.52,
+    ):
+        x0, y0 = p0
+        x1, y1 = p1
+        dx, dy = x1 - x0, y1 - y0
+        L2 = dx * dx + dy * dy
+        s = np.clip(((xx - x0) * dx + (yy - y0) * dy) / L2, 0.0, 1.0)
+        px_l = x0 + s * dx
+        py_l = y0 + s * dy
+        d = np.sqrt((xx - px_l) ** 2 + (yy - py_l) ** 2)
+        # Taper softly at beam ends (clamp sin >= 0 to avoid float32 NaN at s=1.0)
+        taper = np.maximum(0.0, np.sin(np.pi * s)) ** 0.75
+        core = np.exp(-((d / core_w) ** 2)) * 0.85
+        halo = np.exp(-((d / glow_w) ** 2)) * 0.28
+        beam = (core + halo) * taper * intensity
+        buf += beam[..., None] * np.array(rgb, dtype=np.float32)
+
+    add_aa_beam(base, (-120.0, H * 0.92), (W * 0.42, H * 0.12), (255, 138, 42), core_w=2.2, glow_w=32.0, intensity=0.55)
+    add_aa_beam(base, (W * 0.58, H * 0.98), (W + 120.0, H * 0.18), (56, 152, 255), core_w=2.2, glow_w=34.0, intensity=0.58)
+    # Subtle soft sweeping arc accent (anti-aliased) matching mockup vibe
+    arc_cx, arc_cy = W * 0.86, H * 1.18
+    arc_r = H * 1.06
+    arc_d = np.abs(np.sqrt((xx - arc_cx) ** 2 + (yy - arc_cy) ** 2) - arc_r)
+    arc_fade = np.clip((xx - W * 0.45) / (W * 0.35), 0.0, 1.0) * np.clip((H * 0.95 - yy) / (H * 0.45), 0.0, 1.0)
+    arc_beam = (np.exp(-((arc_d / 2.2) ** 2)) * 0.45 + np.exp(-((arc_d / 28.0) ** 2)) * 0.16) * arc_fade
+    base += arc_beam[..., None] * np.array([72, 168, 255], dtype=np.float32)
+
+    wp = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
+
+    # Center 3D APRL logo with natural dual-tone ambient glow & subtle depth shadow
+    lsize = 1360
     l3_res = logo3d.resize((lsize, lsize), Image.Resampling.LANCZOS)
-    px, py = (W - lsize) // 2, (H - lsize) // 2 - 40
-    # Soft glow behind logo
+    px, py = (W - lsize) // 2, (H - lsize) // 2 - 48
     l_alpha = l3_res.split()[3]
-    glow_mask = l_alpha.filter(ImageFilter.GaussianBlur(42))
+
+    # Soft cobalt-blue ambient halo behind logo
+    glow_mask = l_alpha.filter(ImageFilter.GaussianBlur(54))
     glow_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    glow_fill = Image.new("RGBA", (lsize, lsize), (30, 124, 248, 85))
+    glow_fill = Image.new("RGBA", (lsize, lsize), (36, 130, 250, 72))
     glow_layer.paste(glow_fill, (px, py), glow_mask)
     wp = Image.alpha_composite(wp, glow_layer)
+
+    # Subtle dark depth shadow directly behind logo for crisp 3D lift
+    sh_mask = l_alpha.filter(ImageFilter.GaussianBlur(22))
+    sh_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh_fill = Image.new("RGBA", (lsize, lsize), (5, 9, 22, 115))
+    sh_layer.paste(sh_fill, (px, py + 16), sh_mask)
+    wp = Image.alpha_composite(wp, sh_layer)
+
     wp.paste(l3_res, (px, py), l3_res)
 
-    # Subtle bottom caption
+    # Subtle bottom caption with clean letter-spacing
     wd = ImageDraw.Draw(wp)
     try:
-        fnt_sub = ImageFont.truetype(FONT_BOLD_PATH, 38)
+        fnt_sub = ImageFont.truetype(FONT_BOLD_PATH, 36)
     except Exception:
         fnt_sub = ImageFont.load_default()
-    cap = "APRL LAB"
+    cap = "A P R L   L A B"
     bbox = wd.textbbox((0, 0), cap, font=fnt_sub)
     tw = bbox[2] - bbox[0]
-    wd.text(((W - tw) // 2, H - 150), cap, font=fnt_sub, fill=(210, 220, 242, 165))
+    wd.text(((W - tw) // 2, H - 148), cap, font=fnt_sub, fill=(214, 224, 246, 175))
     wp.convert("RGB").save(DIG_DIR / "APRL_wallpaper_4K_3840x2160.png", optimize=True)
 
     # FHD Zoom / Google Meet Virtual Background (1920x1080)
