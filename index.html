@@ -886,6 +886,109 @@
       color: #FFFFFF;
     }
 
+    .dl-subhead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 12px;
+    }
+
+    .dl-subhead h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .dl-subhead span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+    }
+
+    .wallpaper-dl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .wallpaper-dl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .wallpaper-dl-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue);
+      box-shadow: var(--shadow-md);
+    }
+
+    .wallpaper-thumb {
+      position: relative;
+      display: block;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #0D142C;
+    }
+
+    .wallpaper-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .wallpaper-dl-card:hover .wallpaper-thumb img {
+      transform: scale(1.03);
+    }
+
+    .wallpaper-res-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(13, 20, 44, 0.82);
+      color: #FFFFFF;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      backdrop-filter: blur(6px);
+    }
+
+    .wallpaper-meta {
+      padding: 12px 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .wallpaper-meta-text strong {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .wallpaper-meta-text span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+
     .emoji-dl-grid {
       display: grid;
       grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -1288,6 +1391,10 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
+      .wallpaper-dl-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
       .emoji-dl-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
       }
@@ -1322,6 +1429,10 @@
       }
 
       .bundle-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wallpaper-dl-grid {
         grid-template-columns: 1fr;
       }
 
@@ -2249,9 +2360,9 @@
           </article>
 
           <article class="bundle-card b-pink">
-            <span class="bundle-size">ZIP · 3.9 MB</span>
-            <h3>디지털 팩 (4K · Zoom · 이모티콘)</h3>
-            <p>4K 다크 네이비 월페이퍼, FHD Zoom/Meet 가상 배경, 투명 슬랙/카톡 이모티콘 9종 개별 PNG + 원본 시트</p>
+            <span class="bundle-size">ZIP · 8.4 MB</span>
+            <h3>디지털 팩 (4K 5종 · Zoom · 이모티콘)</h3>
+            <p>4K 월페이퍼 5종 컬렉션(다크·라이트·LiDAR·OLED·2D 팝), FHD Zoom/Meet 가상 배경, 투명 슬랙/카톡 이모티콘 9종 + 원본 시트</p>
             <a class="bundle-btn" href="./downloads/bundles/APRL_03_Digital_Slack_Zoom_4K.zip" download>디지털 팩 다운로드 ↓</a>
           </article>
 
@@ -2348,17 +2459,116 @@
               </tr>
               <tr>
                 <td>모니터 배경 · 화상회의(Zoom/Meet)</td>
-                <td>4K(<code>3840×2160</code>) 다크 네이비 월페이퍼 · FHD(<code>1920×1080</code>) 미니멀 가상 회의 배경</td>
+                <td>4K(<code>3840×2160</code>) 공식 월페이퍼 5종 컬렉션 · FHD(<code>1920×1080</code>) 미니멀 가상 회의 배경</td>
                 <td>
                   <div class="dl-links">
-                    <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_4K_3840x2160.png" download>4K 월페이퍼 PNG</a>
-                    <a class="dl-btn" href="./downloads/digital/APRL_zoom_bg_FHD_1920x1080.png" download>Zoom 배경 FHD PNG</a>
-                    <a class="dl-btn" href="./assets/19_lab_meme_emojis.jpg" download="APRL_emoji_sheet_original.jpg">이모티콘 시트 원본</a>
+                    <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_4K_3840x2160.png" download>01 Midnight 4K</a>
+                    <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_02_studio_light_4K.png" download>02 Light 4K</a>
+                    <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_03_lidar_blueprint_4K.png" download>03 LiDAR 4K</a>
+                    <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_04_oled_minimal_4K.png" download>04 OLED 4K</a>
+                    <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_05_pop_2d_dark_4K.png" download>05 Pop 2D 4K</a>
+                    <a class="dl-btn" href="./downloads/digital/APRL_zoom_bg_FHD_1920x1080.png" download>Zoom FHD</a>
+                    <a class="dl-btn" href="./assets/19_lab_meme_emojis.jpg" download="APRL_emoji_sheet_original.jpg">이모티콘 시트</a>
                   </div>
                 </td>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="dl-subhead">
+          <h3>4K 월페이퍼 5종 &amp; 화상회의 배경 미리보기</h3>
+          <span>썸네일 클릭 시 원본 크게 보기 · 버튼 클릭 시 고화질 PNG 즉시 저장</span>
+        </div>
+        <div class="wallpaper-dl-grid" aria-label="4K 데스크톱 월페이퍼 5종 및 Zoom 가상 배경 미리보기">
+          <article class="wallpaper-dl-card">
+            <a class="wallpaper-thumb" href="./downloads/digital/APRL_wallpaper_4K_3840x2160.png" target="_blank" rel="noopener" title="01 Midnight Grid 4K 원본 열기">
+              <img src="./downloads/digital/thumbs/wp_01_midnight_grid.jpg" alt="APRL 01 Midnight Grid 4K 월페이퍼" loading="lazy" />
+              <span class="wallpaper-res-badge">4K · 3840×2160</span>
+            </a>
+            <div class="wallpaper-meta">
+              <div class="wallpaper-meta-text">
+                <strong>01 · Midnight Grid 3D</strong>
+                <span>다크 네이비 그리드 · 3D 글로시 로고</span>
+              </div>
+              <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_4K_3840x2160.png" download>PNG ↓</a>
+            </div>
+          </article>
+
+          <article class="wallpaper-dl-card">
+            <a class="wallpaper-thumb" href="./downloads/digital/APRL_wallpaper_02_studio_light_4K.png" target="_blank" rel="noopener" title="02 Studio Light 3D 4K 원본 열기">
+              <img src="./downloads/digital/thumbs/wp_02_studio_light.jpg" alt="APRL 02 Studio Light 3D 4K 월페이퍼" loading="lazy" />
+              <span class="wallpaper-res-badge">4K · 3840×2160</span>
+            </a>
+            <div class="wallpaper-meta">
+              <div class="wallpaper-meta-text">
+                <strong>02 · Studio Light 3D</strong>
+                <span>주간 라이트 모드 · 파스텔 스튜디오</span>
+              </div>
+              <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_02_studio_light_4K.png" download>PNG ↓</a>
+            </div>
+          </article>
+
+          <article class="wallpaper-dl-card">
+            <a class="wallpaper-thumb" href="./downloads/digital/APRL_wallpaper_03_lidar_blueprint_4K.png" target="_blank" rel="noopener" title="03 LiDAR Blueprint 4K 원본 열기">
+              <img src="./downloads/digital/thumbs/wp_03_lidar_blueprint.jpg" alt="APRL 03 LiDAR Blueprint 4K 월페이퍼" loading="lazy" />
+              <span class="wallpaper-res-badge">4K · 3840×2160</span>
+            </a>
+            <div class="wallpaper-meta">
+              <div class="wallpaper-meta-text">
+                <strong>03 · LiDAR Blueprint</strong>
+                <span>로보틱스 SLAM 스캔 · 엔지니어링 CAD</span>
+              </div>
+              <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_03_lidar_blueprint_4K.png" download>PNG ↓</a>
+            </div>
+          </article>
+
+          <article class="wallpaper-dl-card">
+            <a class="wallpaper-thumb" href="./downloads/digital/APRL_wallpaper_04_oled_minimal_4K.png" target="_blank" rel="noopener" title="04 OLED Stealth Minimal 4K 원본 열기">
+              <img src="./downloads/digital/thumbs/wp_04_oled_minimal.jpg" alt="APRL 04 OLED Stealth Minimal 4K 월페이퍼" loading="lazy" />
+              <span class="wallpaper-res-badge">4K · 3840×2160</span>
+            </a>
+            <div class="wallpaper-meta">
+              <div class="wallpaper-meta-text">
+                <strong>04 · OLED Stealth</strong>
+                <span>야간 코딩 · 딥 옵시디언 미니멀 심볼</span>
+              </div>
+              <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_04_oled_minimal_4K.png" download>PNG ↓</a>
+            </div>
+          </article>
+
+          <article class="wallpaper-dl-card">
+            <a class="wallpaper-thumb" href="./downloads/digital/APRL_wallpaper_05_pop_2d_dark_4K.png" target="_blank" rel="noopener" title="05 Pop Splatter 2D 4K 원본 열기">
+              <img src="./downloads/digital/thumbs/wp_05_pop_2d_dark.jpg" alt="APRL 05 Pop Splatter 2D 4K 월페이퍼" loading="lazy" />
+              <span class="wallpaper-res-badge">4K · 3840×2160</span>
+            </a>
+            <div class="wallpaper-meta">
+              <div class="wallpaper-meta-text">
+                <strong>05 · Pop Splatter 2D</strong>
+                <span>매트 차콜 · 2D 스플래터 에디토리얼</span>
+              </div>
+              <a class="dl-btn" href="./downloads/digital/APRL_wallpaper_05_pop_2d_dark_4K.png" download>PNG ↓</a>
+            </div>
+          </article>
+
+          <article class="wallpaper-dl-card">
+            <a class="wallpaper-thumb" href="./downloads/digital/APRL_zoom_bg_FHD_1920x1080.png" target="_blank" rel="noopener" title="Zoom/Meet 가상 배경 FHD 원본 열기">
+              <img src="./downloads/digital/thumbs/wp_06_zoom_bg_fhd.jpg" alt="APRL Zoom/Meet 가상 회의 배경 FHD" loading="lazy" />
+              <span class="wallpaper-res-badge">FHD · 1920×1080</span>
+            </a>
+            <div class="wallpaper-meta">
+              <div class="wallpaper-meta-text">
+                <strong>Zoom / Meet 가상 배경</strong>
+                <span>좌측 상단 락업 · 온라인 세미나 최적화</span>
+              </div>
+              <a class="dl-btn" href="./downloads/digital/APRL_zoom_bg_FHD_1920x1080.png" download>PNG ↓</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="dl-subhead">
+          <h3>슬랙 · 카카오톡 투명 이모티콘 9종</h3>
+          <span>512×512 투명 PNG 개별 클릭 다운로드</span>
         </div>
 
         <div class="emoji-dl-grid" aria-label="슬랙 및 카카오톡 이모티콘 9종 개별 다운로드">

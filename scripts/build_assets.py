@@ -29,11 +29,12 @@ DL = ROOT / "downloads"
 VEC_DIR = DL / "vector"
 PNG_DIR = DL / "print_png"
 DIG_DIR = DL / "digital"
+THUMB_DIR = DIG_DIR / "thumbs"
 EMOJI_DIR = DIG_DIR / "emojis"
 BUNDLE_DIR = DL / "bundles"
 QA_DIR = Path(tempfile.gettempdir()) / "aprl_goods_briefing_qa"
 
-for d in (VEC_DIR, PNG_DIR, DIG_DIR, EMOJI_DIR, BUNDLE_DIR, QA_DIR):
+for d in (VEC_DIR, PNG_DIR, DIG_DIR, THUMB_DIR, EMOJI_DIR, BUNDLE_DIR, QA_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 # Brand palette
@@ -51,6 +52,9 @@ CUT_MAGENTA = "#EC008C"
 FONT_BOLD_PATH = r"C:\Windows\Fonts\segoeuib.ttf"
 if not Path(FONT_BOLD_PATH).exists():
     FONT_BOLD_PATH = r"C:\Windows\Fonts\arialbd.ttf"
+FONT_MONO_PATH = r"C:\Windows\Fonts\consolab.ttf"
+if not Path(FONT_MONO_PATH).exists():
+    FONT_MONO_PATH = FONT_BOLD_PATH
 pdfmetrics.registerFont(TTFont("APRLBold", FONT_BOLD_PATH))
 
 
@@ -1125,7 +1129,301 @@ def build_digital_assets():
     bbox = wd.textbbox((0, 0), cap, font=fnt_sub)
     tw = bbox[2] - bbox[0]
     wd.text(((W - tw) // 2, H - 148), cap, font=fnt_sub, fill=(214, 224, 246, 175))
-    wp.convert("RGB").save(DIG_DIR / "APRL_wallpaper_4K_3840x2160.png", optimize=True)
+    wp_rgb = wp.convert("RGB")
+    wp_rgb.save(DIG_DIR / "APRL_wallpaper_4K_3840x2160.png", optimize=True)
+    wp_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_01_midnight_grid.jpg", quality=92, optimize=True)
+
+    # -----------------------------------------------------------------------
+    # 4K Wallpaper #02 — Studio Light 3D (Warm Ceramic Daylight Minimal)
+    # -----------------------------------------------------------------------
+    logo2d = Image.open(PNG_DIR / "aprl_logo_2d_transparent_300dpi.png").convert("RGBA")
+    robot_sym = Image.open(PNG_DIR / "aprl_robot_head_symbol_300dpi.png").convert("RGBA")
+
+    t2 = np.clip((yy / H) * 0.65 + (xx / W) * 0.35, 0.0, 1.0)
+    c2_top = np.array([250, 248, 244], dtype=np.float32)
+    c2_bot = np.array([235, 240, 248], dtype=np.float32)
+    b2 = c2_top * (1.0 - t2[..., None]) + c2_bot * t2[..., None]
+
+    # Soft pastel atmospheric mist blobs (cobalt top-left, warm peach right-bottom, gentle pink left-mid)
+    d2_b = np.sqrt(((xx - W * 0.22) / (W * 0.36)) ** 2 + ((yy - H * 0.28) / (H * 0.45)) ** 2)
+    d2_o = np.sqrt(((xx - W * 0.78) / (W * 0.36)) ** 2 + ((yy - H * 0.72) / (H * 0.48)) ** 2)
+    d2_p = np.sqrt(((xx - W * 0.18) / (W * 0.24)) ** 2 + ((yy - H * 0.78) / (H * 0.32)) ** 2)
+    # Soft tint blend toward pastel hues (stays ultra-light & airy)
+    w_b = np.exp(-(d2_b ** 2) * 1.8)[..., None] * 0.14
+    w_o = np.exp(-(d2_o ** 2) * 1.8)[..., None] * 0.13
+    w_p = np.exp(-(d2_p ** 2) * 2.2)[..., None] * 0.07
+    b2 = b2 * (1.0 - w_b) + np.array([150, 198, 255], dtype=np.float32) * w_b
+    b2 = b2 * (1.0 - w_o) + np.array([255, 192, 145], dtype=np.float32) * w_o
+    b2 = b2 * (1.0 - w_p) + np.array([255, 182, 204], dtype=np.float32) * w_p
+
+    # Ultra-subtle anti-aliased architectural dot matrix
+    dstep = 72.0
+    dx_d = np.minimum(xx % dstep, dstep - (xx % dstep))
+    dy_d = np.minimum(yy % dstep, dstep - (yy % dstep))
+    dr = np.sqrt(dx_d ** 2 + dy_d ** 2)
+    dot_a = np.clip(1.0 - (dr - 1.4) / 1.1, 0.0, 1.0) * 0.055
+    b2 = b2 * (1.0 - dot_a[..., None]) + np.array([27, 34, 60], dtype=np.float32) * dot_a[..., None]
+
+    # Delicate sweeping anti-aliased pastel arcs in opposite corners
+    def blend_arc_light(buf, cx_a, cy_a, rad_a, width_a, rgb_a, alpha_a):
+        ad = np.abs(np.sqrt((xx - cx_a) ** 2 + (yy - cy_a) ** 2) - rad_a)
+        a_m = np.clip(1.0 - (ad - width_a * 0.5) / 2.0, 0.0, 1.0) * alpha_a
+        buf[:] = buf * (1.0 - a_m[..., None]) + np.array(rgb_a, dtype=np.float32) * a_m[..., None]
+
+    blend_arc_light(b2, W * 1.06, H * 1.12, H * 0.88, 120.0, (30, 124, 248), 0.085)
+    blend_arc_light(b2, W * 1.04, H * 1.10, H * 0.72, 54.0, (255, 122, 26), 0.095)
+    blend_arc_light(b2, -W * 0.06, -H * 0.14, H * 0.72, 76.0, (30, 124, 248), 0.065)
+
+    wp2 = Image.fromarray(np.clip(b2, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
+    l2_size = 1320
+    l2_res = logo3d.resize((l2_size, l2_size), Image.Resampling.LANCZOS)
+    p2x, p2y = (W - l2_size) // 2, (H - l2_size) // 2 - 48
+    # Soft natural studio drop shadow
+    l2_a = l2_res.split()[3]
+    sh2_far = l2_a.filter(ImageFilter.GaussianBlur(44))
+    sh2_near = l2_a.filter(ImageFilter.GaussianBlur(14))
+    sh2_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh2_layer.paste(Image.new("RGBA", (l2_size, l2_size), (28, 42, 76, 36)), (p2x, p2y + 28), sh2_far)
+    sh2_layer.paste(Image.new("RGBA", (l2_size, l2_size), (28, 42, 76, 32)), (p2x, p2y + 10), sh2_near)
+    wp2 = Image.alpha_composite(wp2, sh2_layer)
+    wp2.paste(l2_res, (p2x, p2y), l2_res)
+
+    wd2 = ImageDraw.Draw(wp2)
+    wd2.text(((W - tw) // 2, H - 148), cap, font=fnt_sub, fill=(27, 34, 60, 155))
+    wp2_rgb = wp2.convert("RGB")
+    wp2_rgb.save(DIG_DIR / "APRL_wallpaper_02_studio_light_4K.png", optimize=True)
+    wp2_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_02_studio_light.jpg", quality=92, optimize=True)
+
+    # -----------------------------------------------------------------------
+    # 4K Wallpaper #03 — LiDAR Blueprint (Autonomous Robotics CAD Schematic)
+    # -----------------------------------------------------------------------
+    cx3, cy3 = W * 0.5, H * 0.475
+    rc3 = np.sqrt((xx - cx3) ** 2 + (yy - cy3) ** 2)
+    ang3 = np.arctan2(yy - cy3, xx - cx3)  # [-pi, pi]
+
+    # Deep engineering blueprint indigo gradient
+    b3 = np.zeros((H, W, 3), dtype=np.float32)
+    r_norm = np.clip(rc3 / (W * 0.62), 0.0, 1.0)
+    b3_in = np.array([15, 42, 96], dtype=np.float32)
+    b3_out = np.array([7, 19, 46], dtype=np.float32)
+    b3 = b3_in * (1.0 - r_norm[..., None]) + b3_out * r_norm[..., None]
+
+    # Dual-scale blueprint drafting grid (minor 48px + major 240px)
+    m_step, M_step = 48.0, 240.0
+    mg = np.maximum(
+        np.clip(1.0 - np.minimum(xx % m_step, m_step - (xx % m_step)) / 1.1, 0.0, 1.0),
+        np.clip(1.0 - np.minimum(yy % m_step, m_step - (yy % m_step)) / 1.1, 0.0, 1.0),
+    )
+    Mg = np.maximum(
+        np.clip(1.0 - np.minimum(xx % M_step, M_step - (xx % M_step)) / 1.4, 0.0, 1.0),
+        np.clip(1.0 - np.minimum(yy % M_step, M_step - (yy % M_step)) / 1.4, 0.0, 1.0),
+    )
+    b3 += (mg * 6.5 + Mg * 15.0)[..., None] * np.array([0.45, 0.78, 1.0], dtype=np.float32)
+
+    # Subtle sweeping LiDAR scan sector (soft radar cone sweeping toward upper-right)
+    sweep_diff = (ang3 - (-0.42)) % (2.0 * np.pi)
+    sweep = np.where((sweep_diff < 1.15) & (rc3 > 220.0) & (rc3 < 1340.0), np.exp(-sweep_diff * 2.8) * np.exp(-((rc3 / 1180.0) ** 2)), 0.0)
+    b3 += (sweep * 34.0)[..., None] * np.array([0.22, 0.65, 1.0], dtype=np.float32)
+
+    # Concentric polar LiDAR range rings (analytical AA)
+    for r_ring, alpha_r, dashed in [
+        (360.0, 26.0, False),
+        (580.0, 22.0, False),
+        (820.0, 19.0, True),
+        (1080.0, 15.0, False),
+        (1340.0, 12.0, True),
+    ]:
+        rd_c = np.abs(rc3 - r_ring)
+        line_r = np.clip(1.0 - (rd_c - 0.8) / 1.2, 0.0, 1.0)
+        if dashed:
+            dash_m = (np.sin(ang3 * 36.0) > 0.0).astype(np.float32)
+            line_r *= dash_m
+        b3 += (line_r * alpha_r)[..., None] * np.array([0.48, 0.82, 1.0], dtype=np.float32)
+
+    # 30-degree radial spokes outside center symbol
+    spoke_a = np.abs(np.sin(ang3 * 6.0)) * rc3
+    spokes = np.clip(1.0 - spoke_a / 1.4, 0.0, 1.0) * ((rc3 > 360.0) & (rc3 < 1340.0)).astype(np.float32)
+    b3 += (spokes * 14.0)[..., None] * np.array([0.45, 0.78, 1.0], dtype=np.float32)
+
+    # Precision X / Y hairline axes + ruler ticks
+    ax_x = np.clip(1.0 - np.abs(yy - cy3) / 1.35, 0.0, 1.0) * (np.abs(xx - cx3) > 300.0).astype(np.float32)
+    ax_y = np.clip(1.0 - np.abs(xx - cx3) / 1.35, 0.0, 1.0) * (np.abs(yy - cy3) > 300.0).astype(np.float32)
+    b3 += (np.maximum(ax_x, ax_y) * 20.0)[..., None] * np.array([0.55, 0.86, 1.0], dtype=np.float32)
+
+    # Simulated LiDAR point-cloud detections along two crisp organic scan contours
+    rng = np.random.default_rng(42)
+    for k_arc, (a0, a1, r_base, r_amp, n_pts, col_p) in enumerate([
+        (-1.15, 0.35, 760.0, 95.0, 44, (74, 186, 255)),
+        (2.05, 3.35, 860.0, 110.0, 38, (255, 146, 56)),
+    ]):
+        thetas = np.linspace(a0, a1, n_pts)
+        radii = r_base + r_amp * np.sin(thetas * 3.1 + k_arc) + rng.normal(0.0, 10.0, size=n_pts)
+        for th, rr in zip(thetas, radii):
+            px_p = cx3 + rr * np.cos(th)
+            py_p = cy3 + rr * np.sin(th)
+            if 120 < px_p < W - 120 and 120 < py_p < H - 120:
+                x0i, x1i = int(px_p) - 24, int(px_p) + 25
+                y0i, y1i = int(py_p) - 24, int(py_p) + 25
+                sub_d = np.sqrt((xx[y0i:y1i, x0i:x1i] - px_p) ** 2 + (yy[y0i:y1i, x0i:x1i] - py_p) ** 2)
+                pt_g = np.clip(1.0 - (sub_d - 2.6) / 1.6, 0.0, 1.0) * 0.9 + np.exp(-((sub_d / 11.0) ** 2)) * 0.32
+                b3[y0i:y1i, x0i:x1i] += pt_g[..., None] * np.array(col_p, dtype=np.float32)
+
+    # Subtle glowing radar origin aura behind robot head
+    orig_aura = np.exp(-((rc3 / 440.0) ** 2)) * 0.24
+    b3 += orig_aura[..., None] * np.array([30, 130, 255], dtype=np.float32)
+
+    wp3 = Image.fromarray(np.clip(b3, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
+
+    # Crisp pure-vector Robot Head Symbol centered at LiDAR origin (base_link)
+    sym3_size = 640
+    sym3 = robot_sym.resize((sym3_size, sym3_size), Image.Resampling.LANCZOS)
+    s3x, s3y = int(cx3 - sym3_size / 2), int(cy3 - sym3_size / 2 - 18)
+    s3_a = sym3.split()[3]
+    sh3_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh3_layer.paste(Image.new("RGBA", (sym3_size, sym3_size), (4, 10, 26, 140)), (s3x, s3y + 18), s3_a.filter(ImageFilter.GaussianBlur(24)))
+    wp3 = Image.alpha_composite(wp3, sh3_layer)
+    wp3.paste(sym3, (s3x, s3y), sym3)
+
+    # Blueprint corner L-brackets + crisp CAD monospace telemetry labels
+    wd3 = ImageDraw.Draw(wp3)
+    m_in, brk = 86, 44
+    bcol = (115, 195, 255, 145)
+    for (bx, by, sx, sy) in [
+        (m_in, m_in, 1, 1),
+        (W - m_in, m_in, -1, 1),
+        (m_in, H - m_in, 1, -1),
+        (W - m_in, H - m_in, -1, -1),
+    ]:
+        wd3.rectangle([min(bx, bx + sx * brk), by - 1, max(bx, bx + sx * brk), by + 1], fill=bcol)
+        wd3.rectangle([bx - 1, min(by, by + sy * brk), bx + 1, max(by, by + sy * brk)], fill=bcol)
+
+    try:
+        fnt_cad = ImageFont.truetype(FONT_MONO_PATH, 24)
+        fnt_bp_title = ImageFont.truetype(FONT_BOLD_PATH, 66)
+        fnt_bp_sub = ImageFont.truetype(FONT_MONO_PATH, 26)
+    except Exception:
+        fnt_cad = fnt_bp_title = fnt_bp_sub = ImageFont.load_default()
+
+    wd3.text((m_in + 22, m_in + 16), "APRL // AUTONOMOUS PERCEPTION & ROBOTICS LAB", font=fnt_cad, fill=(140, 206, 255, 175))
+    tr_txt = "LIDAR-SLAM RETICLE · 4K 3840x2160"
+    tr_w = wd3.textbbox((0, 0), tr_txt, font=fnt_cad)[2]
+    wd3.text((W - m_in - 22 - tr_w, m_in + 16), tr_txt, font=fnt_cad, fill=(140, 206, 255, 160))
+    wd3.text((m_in + 22, H - m_in - 42), "ORIGIN: /base_link   [0.00, 0.00, 0.00]", font=fnt_cad, fill=(140, 206, 255, 150))
+    br_txt = "SCALE 1:1  ·  STATUS: NOMINAL"
+    br_w = wd3.textbbox((0, 0), br_txt, font=fnt_cad)[2]
+    wd3.text((W - m_in - 22 - br_w, H - m_in - 42), br_txt, font=fnt_cad, fill=(255, 168, 86, 175))
+
+    # Centered clean APRL LAB title cleanly framed between r=360 and r=580 rings
+    t_aprl = "A P R L"
+    t_lab = "ROBOTICS LABORATORY"
+    w_aprl = wd3.textbbox((0, 0), t_aprl, font=fnt_bp_title)[2]
+    w_lab = wd3.textbbox((0, 0), t_lab, font=fnt_bp_sub)[2]
+    wd3.text(((W - w_aprl) // 2, int(cy3 + 414)), t_aprl, font=fnt_bp_title, fill=(242, 248, 255, 238))
+    wd3.text(((W - w_lab) // 2, int(cy3 + 498)), t_lab, font=fnt_bp_sub, fill=(116, 194, 255, 185))
+    wp3_rgb = wp3.convert("RGB")
+    wp3_rgb.save(DIG_DIR / "APRL_wallpaper_03_lidar_blueprint_4K.png", optimize=True)
+    wp3_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_03_lidar_blueprint.jpg", quality=92, optimize=True)
+
+    # -----------------------------------------------------------------------
+    # 4K Wallpaper #04 — OLED Stealth Minimal (Night Coding Ultra-Dark)
+    # -----------------------------------------------------------------------
+    cx4, cy4 = W * 0.5, H * 0.455
+    rc4 = np.sqrt(((xx - cx4) / (W * 0.42)) ** 2 + ((yy - cy4) / (H * 0.48)) ** 2)
+    # True deep OLED obsidian base with gentle center radial warmth
+    b4 = np.full((H, W, 3), np.array([5.0, 7.0, 13.0], dtype=np.float32), dtype=np.float32)
+    b4 += np.exp(-(rc4 ** 2) * 2.2)[..., None] * np.array([18.0, 26.0, 52.0], dtype=np.float32)
+    # Warm subtle amber-yellow glow centered softly behind the robot visor eyes & antenna
+    r_eye_g = np.sqrt(((xx - cx4) / 360.0) ** 2 + ((yy - (cy4 + 18.0)) / 310.0) ** 2)
+    b4 += np.exp(-(r_eye_g ** 2) * 1.4)[..., None] * np.array([255.0, 140.0, 32.0], dtype=np.float32) * 0.16
+
+    # Ultra-subtle concentric halo ring strictly framing center robot emblem
+    r4_px = np.sqrt((xx - cx4) ** 2 + (yy - cy4) ** 2)
+    ring4 = np.exp(-((np.abs(r4_px - 348.0) / 1.5) ** 2)) * 0.16
+    b4 += ring4[..., None] * np.array([120.0, 172.0, 255.0], dtype=np.float32)
+
+    wp4 = Image.fromarray(np.clip(b4, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
+
+    sym4_size = 520
+    sym4 = robot_sym.resize((sym4_size, sym4_size), Image.Resampling.LANCZOS)
+    s4x, s4y = int(cx4 - sym4_size / 2), int(cy4 - sym4_size / 2 - 8)
+
+    # Emissive soft warm yellow glow around eyes & antenna (extract bright yellow pixels of symbol!)
+    sym4_arr = np.array(sym4).astype(np.float32)
+    yellow_emit = ((sym4_arr[:, :, 0] > 235) & (sym4_arr[:, :, 1] > 185) & (sym4_arr[:, :, 2] < 110) & (sym4_arr[:, :, 3] > 200))
+    emit_img = np.zeros((sym4_size, sym4_size, 4), dtype=np.uint8)
+    emit_img[yellow_emit] = [255, 204, 68, 170]
+    emit_pil = Image.fromarray(emit_img, mode="RGBA").filter(ImageFilter.GaussianBlur(26))
+    emit_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    emit_layer.paste(emit_pil, (s4x, s4y), emit_pil)
+    wp4 = Image.alpha_composite(wp4, emit_layer)
+
+    wp4.paste(sym4, (s4x, s4y), sym4)
+
+    # Minimalist caption + crisp cobalt/orange accent underline cleanly below halo ring
+    wd4 = ImageDraw.Draw(wp4)
+    wd4.text(((W - tw) // 2, int(cy4 + 416)), cap, font=fnt_sub, fill=(215, 224, 244, 180))
+    bar_w, bar_y = 144, int(cy4 + 480)
+    bx0 = (W - bar_w) // 2
+    wd4.rectangle([bx0, bar_y, bx0 + int(bar_w * 0.56), bar_y + 4], fill=(30, 124, 248, 225))
+    wd4.rectangle([bx0 + int(bar_w * 0.56), bar_y, bx0 + bar_w, bar_y + 4], fill=(255, 122, 26, 235))
+    wp4_rgb = wp4.convert("RGB")
+    wp4_rgb.save(DIG_DIR / "APRL_wallpaper_04_oled_minimal_4K.png", optimize=True)
+    wp4_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_04_oled_minimal.jpg", quality=92, optimize=True)
+
+    # -----------------------------------------------------------------------
+    # 4K Wallpaper #05 — Pop Splatter 2D (Editorial Graphic Art Charcoal)
+    # -----------------------------------------------------------------------
+    t5 = np.clip((xx / W) * 0.45 + (yy / H) * 0.55, 0.0, 1.0)
+    b5 = np.array([18, 22, 36], dtype=np.float32) * (1.0 - t5[..., None]) + np.array([28, 34, 54], dtype=np.float32) * t5[..., None]
+
+    # Subtle Swiss dot-grid texture
+    d5_step = 56.0
+    d5_r = np.sqrt(np.minimum(xx % d5_step, d5_step - (xx % d5_step)) ** 2 + np.minimum(yy % d5_step, d5_step - (yy % d5_step)) ** 2)
+    dot5 = np.clip(1.0 - (d5_r - 1.5) / 1.1, 0.0, 1.0) * 14.0
+    b5 += dot5[..., None]
+
+    # Subtle ambient glow behind 2D artwork (cobalt left, warm yellow/orange right)
+    d5_b = np.sqrt(((xx - W * 0.36) / (W * 0.32)) ** 2 + ((yy - H * 0.52) / (H * 0.46)) ** 2)
+    d5_y = np.sqrt(((xx - W * 0.64) / (W * 0.30)) ** 2 + ((yy - H * 0.48) / (H * 0.44)) ** 2)
+    b5 += np.exp(-(d5_b ** 2) * 2.1)[..., None] * np.array([30, 124, 248], dtype=np.float32) * 0.16
+    b5 += np.exp(-(d5_y ** 2) * 2.1)[..., None] * np.array([255, 160, 42], dtype=np.float32) * 0.13
+
+    # Crisp anti-aliased editorial diagonal brand-color stripes tucked cleanly into top-left & bottom-right corners
+    diag_tl = xx + yy  # constant along -45 deg lines near top-left corner
+    diag_br = (W - xx) + (H - yy)  # near bottom-right corner
+
+    def add_diag_stripe(buf, coord_field, c_min, c_max, rgb_s, alpha_s=0.92):
+        # Analytical 2px AA on stripe edges
+        in_lo = np.clip((coord_field - c_min) / 2.2, 0.0, 1.0)
+        in_hi = np.clip((c_max - coord_field) / 2.2, 0.0, 1.0)
+        m = np.minimum(in_lo, in_hi) * alpha_s
+        buf[:] = buf * (1.0 - m[..., None]) + np.array(rgb_s, dtype=np.float32) * m[..., None]
+
+    # Top-left corner pop stripes
+    add_diag_stripe(b5, diag_tl, 0.0, 220.0, (30, 124, 248), 0.90)
+    add_diag_stripe(b5, diag_tl, 250.0, 340.0, (255, 122, 26), 0.90)
+    add_diag_stripe(b5, diag_tl, 370.0, 412.0, (255, 201, 60), 0.88)
+    # Bottom-right corner pop stripes
+    add_diag_stripe(b5, diag_br, 0.0, 220.0, (255, 122, 26), 0.90)
+    add_diag_stripe(b5, diag_br, 250.0, 340.0, (244, 78, 119), 0.90)
+    add_diag_stripe(b5, diag_br, 370.0, 412.0, (30, 124, 248), 0.88)
+
+    wp5 = Image.fromarray(np.clip(b5, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
+
+    l5_size = 1360
+    l5_res = logo2d.resize((l5_size, l5_size), Image.Resampling.LANCZOS)
+    p5x, p5y = (W - l5_size) // 2, (H - l5_size) // 2 - 42
+    l5_a = l5_res.split()[3]
+    sh5_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh5_layer.paste(Image.new("RGBA", (l5_size, l5_size), (5, 7, 16, 145)), (p5x, p5y + 20), l5_a.filter(ImageFilter.GaussianBlur(26)))
+    wp5 = Image.alpha_composite(wp5, sh5_layer)
+    wp5.paste(l5_res, (p5x, p5y), l5_res)
+
+    wd5 = ImageDraw.Draw(wp5)
+    wd5.text(((W - tw) // 2, H - 148), cap, font=fnt_sub, fill=(224, 232, 248, 180))
+    wp5_rgb = wp5.convert("RGB")
+    wp5_rgb.save(DIG_DIR / "APRL_wallpaper_05_pop_2d_dark_4K.png", optimize=True)
+    wp5_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_05_pop_2d_dark.jpg", quality=92, optimize=True)
 
     # FHD Zoom / Google Meet Virtual Background (1920x1080)
     ZW, ZH = 1920, 1080
@@ -1156,7 +1454,9 @@ def build_digital_assets():
     zbd = ImageDraw.Draw(zb)
     zbd.rectangle([0, ZH - 12, int(ZW * 0.72), ZH], fill=(30, 124, 248, 220))
     zbd.rectangle([int(ZW * 0.72), ZH - 12, ZW, ZH], fill=(255, 122, 26, 235))
-    zb.convert("RGB").save(DIG_DIR / "APRL_zoom_bg_FHD_1920x1080.png", optimize=True)
+    zb_rgb = zb.convert("RGB")
+    zb_rgb.save(DIG_DIR / "APRL_zoom_bg_FHD_1920x1080.png", optimize=True)
+    zb_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_06_zoom_bg_fhd.jpg", quality=92, optimize=True)
 
     # Slice 9 individual transparent Slack/KakaoTalk emojis from 19_lab_meme_emojis.jpg
     em_names = [
