@@ -633,37 +633,38 @@ def write_robot_symbol_files():
     im_sym.save(PNG_DIR / "aprl_robot_head_symbol_300dpi.png", dpi=(300, 300), optimize=True)
 
     # Wordmark lockups (.ai, .svg, .pdf) — dual artboard (Page 1: light, Page 2: dark)
+    # Full official lab name: APRL / Autonomy and Perceptual Robotics Lab
     for ext in (".pdf", ".ai"):
         p = VEC_DIR / f"aprl_wordmark_lockup{ext}"
-        c = rl_canvas.Canvas(str(p), pagesize=(160 * mm, 50 * mm))
-        c.setTitle("APRL Wordmark Lockup (Light & Dark)")
-        # Page 1: Light background (APRL + APRL LAB)
-        draw_robot_head_rl(c, 27 * mm, 26 * mm, 36 * mm, mode="color")
+        c = rl_canvas.Canvas(str(p), pagesize=(185 * mm, 50 * mm))
+        c.setTitle("APRL Wordmark Lockup — Autonomy and Perceptual Robotics Lab (Light & Dark)")
+        # Page 1: Light background
+        draw_robot_head_rl(c, 26 * mm, 26 * mm, 36 * mm, mode="color")
         c.setFillColorRGB(*hex_to_rgb01(NAVY))
-        c.setFont("APRLBold", 46)
-        c.drawString(50 * mm, 19 * mm, "APRL")
+        c.setFont("APRLBold", 38)
+        c.drawString(49 * mm, 24 * mm, "APRL")
         c.setFillColorRGB(*hex_to_rgb01(BLUE))
-        c.setFont("APRLBold", 24)
-        c.drawString(118 * mm, 19 * mm, "LAB")
+        c.setFont("APRLBold", 14.5)
+        c.drawString(49.5 * mm, 13.5 * mm, "Autonomy and Perceptual Robotics Lab")
         c.showPage()
         # Page 2: Dark Navy background
         c.setFillColorRGB(*hex_to_rgb01(NAVY))
-        c.rect(0, 0, 160 * mm, 50 * mm, stroke=0, fill=1)
-        draw_robot_head_rl(c, 27 * mm, 26 * mm, 36 * mm, mode="color")
+        c.rect(0, 0, 185 * mm, 50 * mm, stroke=0, fill=1)
+        draw_robot_head_rl(c, 26 * mm, 26 * mm, 36 * mm, mode="color")
         c.setFillColorRGB(1, 1, 1)
-        c.setFont("APRLBold", 46)
-        c.drawString(50 * mm, 19 * mm, "APRL")
+        c.setFont("APRLBold", 38)
+        c.drawString(49 * mm, 24 * mm, "APRL")
         c.setFillColorRGB(*hex_to_rgb01(YELLOW))
-        c.setFont("APRLBold", 24)
-        c.drawString(118 * mm, 19 * mm, "LAB")
+        c.setFont("APRLBold", 14.5)
+        c.drawString(49.5 * mm, 13.5 * mm, "Autonomy and Perceptual Robotics Lab")
         c.showPage()
         c.save()
 
     # Standalone SVG lockup (light version)
     lockup_svg = f"""<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500">
-  <title>APRL LAB Wordmark Lockup</title>
-  <g transform="translate(260,268) scale(1.62)">
+<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="500" viewBox="0 0 1850 500">
+  <title>APRL — Autonomy and Perceptual Robotics Lab Wordmark Lockup</title>
+  <g transform="translate(250,268) scale(1.62)">
     <g transform="scale(1,-1)">
       <rect x="-7" y="50" width="14" height="42" rx="6" fill="{ORANGE}" stroke="{OUTLINE}" stroke-width="9" stroke-linejoin="round"/>
       <circle cx="0" cy="96" r="17" fill="{YELLOW}" stroke="{OUTLINE}" stroke-width="9"/>
@@ -678,22 +679,22 @@ def write_robot_symbol_files():
       <rect x="13" y="-11" width="14" height="28" rx="7" fill="{YELLOW}"/>
     </g>
   </g>
-  <text x="505" y="330" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="255" fill="{NAVY}" letter-spacing="-4">APRL</text>
-  <text x="1215" y="330" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="140" fill="{BLUE}" letter-spacing="4">LAB</text>
+  <text x="485" y="275" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="215" fill="{NAVY}" letter-spacing="-3">APRL</text>
+  <text x="490" y="366" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="68" fill="{BLUE}" letter-spacing="0.5">Autonomy and Perceptual Robotics Lab</text>
 </svg>
 """
     (VEC_DIR / "aprl_wordmark_lockup.svg").write_text(lockup_svg, encoding="utf-8")
 
     # 300 DPI Transparent Lockup PNGs (Light & Dark)
-    for variant, text_rgb, lab_rgb, fname in [
+    for variant, text_rgb, sub_rgb, fname in [
         ("light", NAVY, BLUE, "aprl_lockup_light_300dpi.png"),
         ("dark", "#FFFFFF", YELLOW, "aprl_lockup_dark_300dpi.png"),
     ]:
-        svg_txt = lockup_svg.replace(f'fill="{NAVY}" letter-spacing="-4"', f'fill="{text_rgb}" letter-spacing="-4"').replace(
-            f'fill="{BLUE}" letter-spacing="4"', f'fill="{lab_rgb}" letter-spacing="4"'
+        svg_txt = lockup_svg.replace(f'fill="{NAVY}" letter-spacing="-3"', f'fill="{text_rgb}" letter-spacing="-3"').replace(
+            f'fill="{BLUE}" letter-spacing="0.5"', f'fill="{sub_rgb}" letter-spacing="0.5"'
         )
         doc_l = fitz.open(stream=svg_txt.encode("utf-8"), filetype="svg")
-        pix_l = doc_l[0].get_pixmap(matrix=fitz.Matrix(3200 / doc_l[0].rect.width, 1000 / doc_l[0].rect.height), alpha=True)
+        pix_l = doc_l[0].get_pixmap(matrix=fitz.Matrix(3700 / doc_l[0].rect.width, 1000 / doc_l[0].rect.height), alpha=True)
         Image.frombytes("RGBA", (pix_l.width, pix_l.height), pix_l.samples).save(
             PNG_DIR / fname, dpi=(300, 300), optimize=True
         )
@@ -1119,16 +1120,25 @@ def build_digital_assets():
 
     wp.paste(l3_res, (px, py), l3_res)
 
-    # Subtle bottom caption with clean letter-spacing
+    # Helper for optically tracked centered typography at 4K
+    def draw_tracked_centered(draw: ImageDraw.ImageDraw, y: int, text: str, font: ImageFont.FreeTypeFont, fill, tracking: float = 6.0):
+        advances = [draw.textlength(ch, font=font) for ch in text]
+        total_w = sum(advances) + tracking * max(0, len(text) - 1)
+        x = (W - total_w) * 0.5
+        for ch, adv in zip(text, advances):
+            draw.text((x, y), ch, font=font, fill=fill)
+            x += adv + tracking
+
+    # Official full lab name (no redundant "APRL LAB"!)
+    FULL_LAB_UPPER = "AUTONOMY AND PERCEPTUAL ROBOTICS LAB"
     wd = ImageDraw.Draw(wp)
     try:
-        fnt_sub = ImageFont.truetype(FONT_BOLD_PATH, 36)
+        fnt_sub = ImageFont.truetype(FONT_BOLD_PATH, 30)
+        fnt_sub_sm = ImageFont.truetype(FONT_BOLD_PATH, 26)
+        fnt_aprl_mid = ImageFont.truetype(FONT_BOLD_PATH, 54)
     except Exception:
-        fnt_sub = ImageFont.load_default()
-    cap = "A P R L   L A B"
-    bbox = wd.textbbox((0, 0), cap, font=fnt_sub)
-    tw = bbox[2] - bbox[0]
-    wd.text(((W - tw) // 2, H - 148), cap, font=fnt_sub, fill=(214, 224, 246, 175))
+        fnt_sub = fnt_sub_sm = fnt_aprl_mid = ImageFont.load_default()
+    draw_tracked_centered(wd, H - 144, FULL_LAB_UPPER, fnt_sub, (218, 228, 248, 190), tracking=6.5)
     wp_rgb = wp.convert("RGB")
     wp_rgb.save(DIG_DIR / "APRL_wallpaper_4K_3840x2160.png", optimize=True)
     wp_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_01_midnight_grid.jpg", quality=92, optimize=True)
@@ -1189,7 +1199,7 @@ def build_digital_assets():
     wp2.paste(l2_res, (p2x, p2y), l2_res)
 
     wd2 = ImageDraw.Draw(wp2)
-    wd2.text(((W - tw) // 2, H - 148), cap, font=fnt_sub, fill=(27, 34, 60, 155))
+    draw_tracked_centered(wd2, H - 144, FULL_LAB_UPPER, fnt_sub, (27, 34, 60, 168), tracking=6.5)
     wp2_rgb = wp2.convert("RGB")
     wp2_rgb.save(DIG_DIR / "APRL_wallpaper_02_studio_light_4K.png", optimize=True)
     wp2_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_02_studio_light.jpg", quality=92, optimize=True)
@@ -1304,8 +1314,8 @@ def build_digital_assets():
     except Exception:
         fnt_cad = fnt_bp_title = fnt_bp_sub = ImageFont.load_default()
 
-    wd3.text((m_in + 22, m_in + 16), "APRL // AUTONOMOUS PERCEPTION & ROBOTICS LAB", font=fnt_cad, fill=(140, 206, 255, 175))
-    tr_txt = "LIDAR-SLAM RETICLE · 4K 3840x2160"
+    wd3.text((m_in + 22, m_in + 16), "APRL // AUTONOMY AND PERCEPTUAL ROBOTICS LAB", font=fnt_cad, fill=(140, 206, 255, 175))
+    tr_txt = "LIDAR-SLAM RETICLE · DGIST · 4K 3840x2160"
     tr_w = wd3.textbbox((0, 0), tr_txt, font=fnt_cad)[2]
     wd3.text((W - m_in - 22 - tr_w, m_in + 16), tr_txt, font=fnt_cad, fill=(140, 206, 255, 160))
     wd3.text((m_in + 22, H - m_in - 42), "ORIGIN: /base_link   [0.00, 0.00, 0.00]", font=fnt_cad, fill=(140, 206, 255, 150))
@@ -1313,13 +1323,9 @@ def build_digital_assets():
     br_w = wd3.textbbox((0, 0), br_txt, font=fnt_cad)[2]
     wd3.text((W - m_in - 22 - br_w, H - m_in - 42), br_txt, font=fnt_cad, fill=(255, 168, 86, 175))
 
-    # Centered clean APRL LAB title cleanly framed between r=360 and r=580 rings
-    t_aprl = "A P R L"
-    t_lab = "ROBOTICS LABORATORY"
-    w_aprl = wd3.textbbox((0, 0), t_aprl, font=fnt_bp_title)[2]
-    w_lab = wd3.textbbox((0, 0), t_lab, font=fnt_bp_sub)[2]
-    wd3.text(((W - w_aprl) // 2, int(cy3 + 414)), t_aprl, font=fnt_bp_title, fill=(242, 248, 255, 238))
-    wd3.text(((W - w_lab) // 2, int(cy3 + 498)), t_lab, font=fnt_bp_sub, fill=(116, 194, 255, 185))
+    # Centered clean APRL + full official lab name framed between r=360 and r=580 rings
+    draw_tracked_centered(wd3, int(cy3 + 404), "APRL", fnt_bp_title, (242, 248, 255, 240), tracking=20.0)
+    draw_tracked_centered(wd3, int(cy3 + 492), FULL_LAB_UPPER, fnt_bp_sub, (124, 198, 255, 195), tracking=3.5)
     wp3_rgb = wp3.convert("RGB")
     wp3_rgb.save(DIG_DIR / "APRL_wallpaper_03_lidar_blueprint_4K.png", optimize=True)
     wp3_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_03_lidar_blueprint.jpg", quality=92, optimize=True)
@@ -1359,10 +1365,11 @@ def build_digital_assets():
 
     wp4.paste(sym4, (s4x, s4y), sym4)
 
-    # Minimalist caption + crisp cobalt/orange accent underline cleanly below halo ring
+    # Minimalist APRL + official full lab name + crisp cobalt/orange accent underline below halo ring
     wd4 = ImageDraw.Draw(wp4)
-    wd4.text(((W - tw) // 2, int(cy4 + 416)), cap, font=fnt_sub, fill=(215, 224, 244, 180))
-    bar_w, bar_y = 144, int(cy4 + 480)
+    draw_tracked_centered(wd4, int(cy4 + 400), "APRL", fnt_aprl_mid, (236, 242, 255, 232), tracking=16.0)
+    draw_tracked_centered(wd4, int(cy4 + 476), FULL_LAB_UPPER, fnt_sub_sm, (176, 190, 218, 175), tracking=5.0)
+    bar_w, bar_y = 160, int(cy4 + 532)
     bx0 = (W - bar_w) // 2
     wd4.rectangle([bx0, bar_y, bx0 + int(bar_w * 0.56), bar_y + 4], fill=(30, 124, 248, 225))
     wd4.rectangle([bx0 + int(bar_w * 0.56), bar_y, bx0 + bar_w, bar_y + 4], fill=(255, 122, 26, 235))
@@ -1420,7 +1427,7 @@ def build_digital_assets():
     wp5.paste(l5_res, (p5x, p5y), l5_res)
 
     wd5 = ImageDraw.Draw(wp5)
-    wd5.text(((W - tw) // 2, H - 148), cap, font=fnt_sub, fill=(224, 232, 248, 180))
+    draw_tracked_centered(wd5, H - 144, FULL_LAB_UPPER, fnt_sub, (224, 232, 248, 192), tracking=6.5)
     wp5_rgb = wp5.convert("RGB")
     wp5_rgb.save(DIG_DIR / "APRL_wallpaper_05_pop_2d_dark_4K.png", optimize=True)
     wp5_rgb.resize((800, 450), Image.Resampling.LANCZOS).save(THUMB_DIR / "wp_05_pop_2d_dark.jpg", quality=92, optimize=True)
@@ -1448,8 +1455,8 @@ def build_digital_assets():
     zb = Image.alpha_composite(zb, rib)
 
     # Refined corner lockup top-left (stays cleanly clear of speaker head!)
-    lk = lockup_light.resize((416, 130), Image.Resampling.LANCZOS)
-    zb.paste(lk, (78, 66), lk)
+    lk = lockup_light.resize((520, 141), Image.Resampling.LANCZOS)
+    zb.paste(lk, (72, 58), lk)
     # Subtle thin bottom accent bar
     zbd = ImageDraw.Draw(zb)
     zbd.rectangle([0, ZH - 12, int(ZW * 0.72), ZH], fill=(30, 124, 248, 220))

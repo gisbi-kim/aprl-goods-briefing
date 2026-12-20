@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500">
-  <title>APRL LAB Wordmark Lockup</title>
-  <g transform="translate(260,268) scale(1.62)">
+<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="500" viewBox="0 0 1850 500">
+  <title>APRL — Autonomy and Perceptual Robotics Lab Wordmark Lockup</title>
+  <g transform="translate(250,268) scale(1.62)">
     <g transform="scale(1,-1)">
       <rect x="-7" y="50" width="14" height="42" rx="6" fill="#FF7A1A" stroke="#141824" stroke-width="9" stroke-linejoin="round"/>
       <circle cx="0" cy="96" r="17" fill="#FFC93C" stroke="#141824" stroke-width="9"/>
@@ -16,6 +16,6 @@
       <rect x="13" y="-11" width="14" height="28" rx="7" fill="#FFC93C"/>
     </g>
   </g>
-  <text x="505" y="330" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="255" fill="#1B223C" letter-spacing="-4">APRL</text>
-  <text x="1215" y="330" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="140" fill="#1E7CF8" letter-spacing="4">LAB</text>
+  <text x="485" y="275" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="215" fill="#1B223C" letter-spacing="-3">APRL</text>
+  <text x="490" y="366" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="68" fill="#1E7CF8" letter-spacing="0.5">Autonomy and Perceptual Robotics Lab</text>
 </svg>
